@@ -1,0 +1,12 @@
+.env
+scraper-results/*.webp
+scraper-results/*.jpg
+scraper-results/*.jpeg
+scraper-results/*.WEBP
+scraper-results/*.JPG
+scraper-results/*.JPEG
+
+node_modules
+./*/node_modules
+vendor
+./*/vendor
