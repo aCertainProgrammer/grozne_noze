@@ -32,23 +32,23 @@ def ancestors(leaf, categories):
 
 
 def export(output, products, categories, assets):
-    rows = [p.model_dump(mode="json") for p in sorted(products.values(), key=lambda p: p.id)]
+    rows = [product.model_dump(mode="json") for product in sorted(products.values(), key=lambda product: product.id)]
     save_json(output / "products.json", rows)
     save_json(output / "categories.json", [c.model_dump(mode="json") for c in categories])
-    counts = {c.id: sum(c.id in p.category_ids for p in products.values()) for c in categories}
-    images = [i for p in products.values() for i in p.images]
+    counts = {c.id: sum(c.id in product.category_ids for product in products.values()) for c in categories}
+    images = [i for product in products.values() for i in product.images]
     report = {
         "schema_version": 1,
         "product_count": len(products),
-        "products_with_two_images": sum(len(p.images) >= 2 for p in products.values()),
+        "products_with_two_images": sum(len(product.images) >= 2 for product in products.values()),
         "image_count": len(images),
         "category_counts": counts,
-        "missing_vat": sum(p.vat_rate is None for p in products.values()),
-        "missing_weight": sum(p.weight_kg is None for p in products.values()),
+        "missing_vat": sum(product.vat_rate is None for product in products.values()),
+        "missing_weight": sum(product.weight_kg is None for product in products.values()),
         "requirements": {
             "at_least_1000_products": len(products) >= 1000,
             "at_least_50_products_with_two_images": sum(
-                len(p.images) >= 2 for p in products.values()
+                len(product.images) >= 2 for product in products.values()
             )
             >= 50,
             "all_selected_categories_nonempty": all(counts.values()),
@@ -93,15 +93,15 @@ def main():
     products = {}
     existing = args.output / "products.json"
     if existing.exists():
-        for p in TypeAdapter(list[Product]).validate_json(existing.read_bytes()):
-            if all((args.assets / img.local_path).exists() for img in p.images):
-                products[str(p.source_url)] = p
+        for product in TypeAdapter(list[Product]).validate_json(existing.read_bytes()):
+            if all((args.assets / img.local_path).exists() for img in product.images):
+                products[str(product.source_url)] = product
     save_json(args.output / "product.schema.json", Product.model_json_schema())
     save_json(args.output / "category.schema.json", Category.model_json_schema())
     client = Client(args.cache / "html", delay=args.delay)
     categories = parse_categories(client.get(BASE + "/category/noze-kuchenne"))
     leafs = [c for c in categories if c.parent_id is not None]
-    urls_by_id = {p.id: url for url, p in products.items()}
+    urls_by_id = {product.id: url for url, product in products.items()}
     memberships = defaultdict(set)
     current = {c.id: str(c.source_url) for c in leafs}
     visited = set()
@@ -170,7 +170,7 @@ def main():
                         )
                         products[url] = product
                         urls_by_id[product.id] = url
-                        save_json(existing, [p.model_dump(mode="json") for p in products.values()])
+                        save_json(existing, [product.model_dump(mode="json") for product in products.values()])
                         LOG.info("Zapisano %s/%s: %s", len(products), args.limit, product.name)
                     except Exception as exc:
                         LOG.exception("Odrzucony produkt %s", url)

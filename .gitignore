@@ -18,5 +18,6 @@ __pycache__/
 .scraper-cache*/
 scraper-assets/
 /scraper-results-test/
+/scraper-results/
 scraper-images.zip
 *.log

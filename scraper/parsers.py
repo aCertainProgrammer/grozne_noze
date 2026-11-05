@@ -33,12 +33,12 @@ def clean(text):
 
 
 def canonical(url):
-    p = urlsplit(urljoin(BASE, url))
-    if p.hostname not in {"japonskienoze.pl", "www.japonskienoze.pl"}:
+    parsed_url = urlsplit(urljoin(BASE, url))
+    if parsed_url.hostname not in {"japonskienoze.pl", "www.japonskienoze.pl"}:
         raise ValueError(f"Obca domena w linku: {url}")
-    if p.scheme != "https":
+    if parsed_url.scheme != "https":
         raise ValueError(f"Oczekiwano HTTPS: {url}")
-    return urlunsplit(("https", "japonskienoze.pl", p.path, p.query, ""))
+    return urlunsplit(("https", "japonskienoze.pl", parsed_url.path, parsed_url.query, ""))
 
 
 def category_id(url):
@@ -51,11 +51,11 @@ def parse_categories(html):
     if nav is None:
         raise ValueError("Brak menu kategorii: zmiana HTML lub strona błędu")
     names = {}
-    for a in nav.select("a.nav-link[href]"):
-        href = a["href"]
+    for link_element in nav.select("a.nav-link[href]"):
+        href = link_element["href"]
         if href and not href.startswith("#"):
             try:
-                names[category_id(href)] = clean(a.get_text(" "))
+                names[category_id(href)] = clean(link_element.get_text(" "))
             except ValueError:
                 continue
     categories = []
@@ -78,8 +78,8 @@ def parse_listing(html, url):
     soup = BeautifulSoup(html, "html.parser")
     links = list(
         dict.fromkeys(
-            canonical(a["href"])
-            for a in soup.select("#search .product[data-product_id] a.product__name[href]")
+            canonical(link_element["href"])
+            for link_element in soup.select("#search .product[data-product_id] a.product__name[href]")
         )
     )
     if not links:
