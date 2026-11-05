@@ -1,0 +1,14 @@
+[
+  {
+    "url": "https://japonskienoze.pl/hpeciai/451f705504c0702cfac638cc72397eb4/pol_pl_Tojiro-DP3-VG-10-Noz-do-pieczywa-21-5-cm-105_2.jpg",
+    "error": "HTTPSConnectionPool(host='japonskienoze.pl', port=443): Read timed out. (read timeout=25)"
+  },
+  {
+    "url": "https://japonskienoze.pl/hpeciai/660fe1ccafaabe2dce8c0f786794b260/pol_pl_Matoshiku-Tasak-do-miesa-AUS-8-18-cm-1511_1.jpg",
+    "error": "HTTPSConnectionPool(host='japonskienoze.pl', port=443): Read timed out. (read timeout=25)"
+  },
+  {
+    "url": "https://japonskienoze.pl/hpeciai/8584dd1aca0a1aafe6b8d7b359daaf3f/pol_pl_Matoshiku-Tasak-do-miesa-AUS-8-18-cm-1511_2.jpg",
+    "error": "HTTPSConnectionPool(host='japonskienoze.pl', port=443): Read timed out."
+  }
+]
