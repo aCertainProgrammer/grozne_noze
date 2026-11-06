@@ -10,3 +10,14 @@ node_modules
 ./*/node_modules
 vendor
 ./*/vendor
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.scraper-cache*/
+scraper-assets/
+/scraper-results-test/
+/scraper-results/
+scraper-images.zip
+*.log

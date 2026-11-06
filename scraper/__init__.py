@@ -1,0 +1,1 @@
+"""Scraper edukacyjny japonskienoze.pl."""
