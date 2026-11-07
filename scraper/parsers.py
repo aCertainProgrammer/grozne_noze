@@ -79,7 +79,9 @@ def parse_listing(html, url):
     links = list(
         dict.fromkeys(
             canonical(link_element["href"])
-            for link_element in soup.select("#search .product[data-product_id] a.product__name[href]")
+            for link_element in soup.select(
+                "#search .product[data-product_id] a.product__name[href]"
+            )
         )
     )
     if not links:

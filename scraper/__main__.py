@@ -32,10 +32,15 @@ def ancestors(leaf, categories):
 
 
 def export(output, products, categories, assets):
-    rows = [product.model_dump(mode="json") for product in sorted(products.values(), key=lambda product: product.id)]
+    rows = [
+        product.model_dump(mode="json")
+        for product in sorted(products.values(), key=lambda product: product.id)
+    ]
     save_json(output / "products.json", rows)
     save_json(output / "categories.json", [c.model_dump(mode="json") for c in categories])
-    counts = {c.id: sum(c.id in product.category_ids for product in products.values()) for c in categories}
+    counts = {
+        c.id: sum(c.id in product.category_ids for product in products.values()) for c in categories
+    }
     images = [i for product in products.values() for i in product.images]
     report = {
         "schema_version": 1,
@@ -170,7 +175,10 @@ def main():
                         )
                         products[url] = product
                         urls_by_id[product.id] = url
-                        save_json(existing, [product.model_dump(mode="json") for product in products.values()])
+                        save_json(
+                            existing,
+                            [product.model_dump(mode="json") for product in products.values()],
+                        )
                         LOG.info("Zapisano %s/%s: %s", len(products), args.limit, product.name)
                     except Exception as exc:
                         LOG.exception("Odrzucony produkt %s", url)
