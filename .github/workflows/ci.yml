@@ -1,0 +1,41 @@
+name: ci
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set Up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scraper/requirements.txt
+      - name: Test with pytest
+        run: |
+          python -m pytest scraper/tests
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install code linting and formating
+        run: pip install $(grep '^ruff==' scraper/requirements.txt)
+      - name: Lint code with ruff
+        run: ruff check scraper/
+      - name: Check code formating
+        run: ruff format --check scraper/
+         
