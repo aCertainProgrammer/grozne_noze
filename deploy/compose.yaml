@@ -1,0 +1,41 @@
+services:
+  prestashop:
+    build:
+      context: ../shop
+      dockerfile: Dockerfile
+    platform: linux/amd64
+    ports:
+      - "8080:80"
+    env_file:
+      - ../.env
+    environment:
+      - PS_INSTALL_AUTO=1
+      - PS_DOMAIN=localhost:8080
+      - PS_LANGUAGE=pl
+      - PS_COUNTRY=pl
+    depends_on:
+      - db
+    volumes:
+      - prestashop_data:/var/www/html
+
+  db:
+    image: mysql:8.0
+    platform: linux/amd64
+    command: --default-authentication-plugin=mysql_native_password
+    env_file:
+      - ../.env
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+  mailpit:
+    image: axllent/mailpit
+    platform: linux/amd64
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  db_data:
+  prestashop_data:
