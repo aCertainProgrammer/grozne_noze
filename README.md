@@ -18,7 +18,7 @@ Aby uruchomić gotowy sklep na czystym środowisku, wykonaj poniższe polecenia 
 1. **Uruchomienie kontenerów:**
    Podnieś środowisko Dockera w tle, zainicjuje to pustą instancję sklepu oraz bazy danych. Znajdując się w folderze projektu `grozne_noze` wykonaj poniższą komendę:
    ```bash
-   docker compose -f deploy/compose.yaml up -d
+   docker compose -f deploy/compose.yaml up -d --build
    ```
    Przy zastosowaniu flagi `-d` logi nie zostaną wyświetlone. Aby je sprawdzić należy znajdując się w tym samym folderze użyć komendy:
    ```bash
@@ -34,15 +34,15 @@ Aby uruchomić gotowy sklep na czystym środowisku, wykonaj poniższe polecenia 
 3. **Dostęp do aplikacji:**
 
    **Widok klienta:**
-   - **Przy każdym uruchomieniu:** Dostępny pod adresem [http://localhost:8080/](http://localhost:8080/)
+   - **Przy każdym uruchomieniu:** Dostępny pod adresem [https://localhost/](https://localhost/)
 
    **Panel administratora:**
-   - **Przy pierwszym uruchomieniu:** Przejdź pod adres [http://localhost:8080/admin](http://localhost:8080/admin). PrestaShop automatycznie zmieni nazwę tego folderu na losową ze względów bezpieczeństwa (np. `admin12345xyz`) i od razu Cię tam przekieruje.
+   - **Przy pierwszym uruchomieniu:** Przejdź pod adres [https://localhost/admin](https://localhost/admin). PrestaShop automatycznie zmieni nazwę tego folderu na losową ze względów bezpieczeństwa (np. `admin12345xyz`) i od razu Cię tam przekieruje.
    - **W przypadku zapomnienia adresu:** Jeśli zamkniesz kartę i nie znasz wygenerowanej nazwy, wpisz w terminalu poniższe polecenie, aby ją odzyskać:
      ```bash
      docker compose -f deploy/compose.yaml exec prestashop bash -c "ls -d admin*"
      ```
-     Następnie przejdź pod adres: `http://localhost:8080/[zwrócona_nazwa]`
+     Następnie przejdź pod adres: `https://localhost/[zwrócona_nazwa]`
 
 ## Skład zespołu 
 - Jacek Urbanowicz

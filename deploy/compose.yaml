@@ -5,12 +5,13 @@ services:
       dockerfile: Dockerfile
     platform: linux/amd64
     ports:
-      - "8080:80"
+      - "80:80"
+      - "443:443"
     env_file:
       - ../.env
     environment:
       - PS_INSTALL_AUTO=1
-      - PS_DOMAIN=localhost:8080
+      - PS_DOMAIN=localhost
       - PS_LANGUAGE=pl
       - PS_COUNTRY=pl
     depends_on:
