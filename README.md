@@ -44,6 +44,25 @@ Aby uruchomić gotowy sklep na czystym środowisku, wykonaj poniższe polecenia 
      ```
      Następnie przejdź pod adres: `https://localhost/[zwrócona_nazwa]`
 
+## Import danych katalogu produktów
+
+Importer (`importer/`) zasila sklep kategoriami, produktami, stanami magazynowymi oraz zdjęciami za pomocą PrestaShop Webservice API. Skrypt jest idempotentny - ponowne uruchomienie aktualizuje istniejące rekordy bez tworzenia duplikatów.
+
+### Wymagania dodatkowe
+- **Python 3** (na Linuxie/WSL wymagany również moduł `venv`, np. `sudo apt install python3-venv`).
+- Uzupełniona zmienna `PRESTASHOP_API_KEY` w pliku `.env`.
+- Pliki danych ze scrapera (pobrane z GitHub Releases - `scraper-images.zip`) umieszczone i rozpakowane w głównym katalogu projektu.
+
+### Uruchomienie importu
+Po uruchomieniu kontenerów i załadowaniu bazy (`make init`), wykonaj w głównym katalogu projektu:
+```bash
+make import
+```
+Przy pierwszym uruchomieniu `make` automatycznie utworzy środowisko wirtualne `importer/.venv`, zainstaluje wymagane pakiety z `importer/requirements.txt` i uruchomi import. Jeśli w przyszłości zajdzie potrzeba ręcznego przeinstalowania zależności, użyj:
+```bash
+make import-setup
+```
+
 ## Skład zespołu 
 - Jacek Urbanowicz
 - Piotr Ceberek
