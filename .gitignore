@@ -20,3 +20,4 @@ scraper-assets/
 /scraper-results-test/
 scraper-images.zip
 *.log
+/scraper-images/
