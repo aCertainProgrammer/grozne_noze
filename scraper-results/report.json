@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "product_count": 1020,
+  "products_with_two_images": 890,
+  "image_count": 1910,
+  "category_counts": {
+    "/category/specjalistyczne-noze-japonskie": 330,
+    "/category/noze-specjalistyczne-gyuto": 191,
+    "/category/noze-specjalne-noze-bunka": 142,
+    "/category/noze-wg-zastosowan": 224,
+    "/category/noze-do-sushi": 183,
+    "/category/noze-do-pieczywa-i-ciast": 41,
+    "/pl/menu/stale-nierdzewne-1433.html": 258,
+    "/category/stal-vg-10": 192,
+    "/category/stal-aus-8": 66,
+    "/pl/menu/stale-rdzewne-weglowe-1425.html": 361,
+    "/category/stal-aogami-super": 179,
+    "/category/stal-shirogami-2": 182
+  },
+  "missing_vat": 0,
+  "missing_weight": 20,
+  "requirements": {
+    "at_least_1000_products": true,
+    "at_least_50_products_with_two_images": true,
+    "all_selected_categories_nonempty": true,
+    "image_dimensions_and_size": true
+  }
+}
