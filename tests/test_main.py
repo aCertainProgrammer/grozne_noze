@@ -1,4 +1,5 @@
 import re
+import os
 import time
 import random
 from playwright.sync_api import Page, expect
@@ -146,15 +147,14 @@ def complete_order(page: Page):
     page.get_by_label("Miasto",exact=True).fill(city)
     expect(page.get_by_label("Miasto",exact=True)).to_have_value(city)
     page.get_by_role("button",name="DALEJ").click()
-    expect(page.get_by_text("Odbiór w sklepie", exact=True)).to_be_visible()
 
-    page.get_by_role("radio",name="My carrier").check()
-    expect(page.get_by_label("My carrier")).to_be_checked()
-    page.get_by_role("button",name="DALEJ").click()
-
-    expect(page.get_by_text("Zapłać gotówką przy odbiorze", exact=True)).to_be_visible()
+    carrier = page.get_by_role("radio", name="Kurier Standard")
+    expect(carrier).to_be_visible()
+    carrier.check()
+    expect(carrier).to_be_checked()
+    page.locator("#checkout-delivery-step").get_by_role("button", name="Dalej").click()
+    
     page.get_by_label("Zapłać gotówką przy odbiorze").check()
-
     expect(page.get_by_label("Zapłać gotówką przy odbiorze")).to_be_checked()
     page.get_by_role("checkbox",name="Zgadzam się z warunkami").check()
     expect(page.get_by_label("Zgadzam się z warunkami")).to_be_checked()
@@ -177,7 +177,7 @@ def order_and_invoice_status(page:Page):
     response = page.request.get(invoice_url)
     expect(response).to_be_ok()
     pdf = response.body()
-    invoice_path = Path("artifacts/faktura.pdf")
+    invoice_path = Path(os.environ["E2E_RUN_DIR"]) / "faktura.pdf"
     invoice_path.parent.mkdir(parents=True, exist_ok=True)
     invoice_path.write_bytes(pdf)
 

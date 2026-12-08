@@ -62,42 +62,29 @@ Przy pierwszym uruchomieniu `make` automatycznie utworzy środowisko wirtualne `
 ```bash
 make import-setup
 ```
-
 ## Uruchamianie testów E2E
 
-Wszystkie polecenia wykonuj z katalogu głównego repozytorium.
-
-### Jednorazowe przygotowanie
-
-```bash
-make test-setup
-```
-
-Polecenie tworzy środowisko wirtualne `tests/.venv`, instaluje zależności z `tests/requirements.txt` i pobiera Chromium. Środowisko jest używane automatycznie przy każdym uruchomieniu testów.
-
-## Uruchomienie testów
-
-Polecenia wykonuj z katalogu głównego repozytorium. Przed uruchomieniem testów upewnij się, że plik `.env` jest przygotowany, a sklep działa pod adresem `https://localhost`.
-
-### 1. Przygotuj środowisko testowe
-
-```bash
-make test-setup
-```
-
-Ten krok wykonaj raz. Makefile tworzy środowisko `tests/.venv`, instaluje zależności z `tests/requirements.txt` i pobiera przeglądarkę Chromium.
-
-### 2. Uruchom testy
+Po przygotowaniu pliku `.env` i uruchomieniu sklepu wykonaj w głównym katalogu repozytorium:
 
 ```bash
 make test
 ```
 
-Makefile uruchamia `pytest` za pomocą Pythona z `tests/.venv` i przekazuje adres sklepu przez parametr `--base-url`. Domyślna wartość `BASE_URL` to `https://localhost`. Cały test wykonuje się automatycznie w trybie headless. Nie trzeba aktywować środowiska ani klikać w przeglądarce.
+Przy pierwszym uruchomieniu Make tworzy środowisko wirtualne `tests/.venv`, instaluje pakiety z `tests/requirements.txt` i pobiera Chromium. Następnie uruchamia cały scenariusz w trybie headless. Przy kolejnych uruchomieniach korzysta z przygotowanego środowiska.
 
-### 3. Odczytaj wynik
+Domyślny adres sklepu to `https://localhost`. Aby uruchomić testy pod innym adresem, podaj go w parametrze `BASE_URL`:
 
-W terminalu pojawi się wynik testu i czas wykonania. Raport JUnit XML zapisuje się w `artifacts/junit.xml`. Przy błędzie zrzut ekranu zapisuje się w podkatalogu `artifacts/playwright/`. Po pomyślnym pobraniu faktury znajdziesz ją w `artifacts/faktura.pdf`.
+```bash
+make test BASE_URL=https://sklep.example.org
+```
+
+Wynik testu i czas wykonania pojawiają się w terminalu. Każde uruchomienie zapisuje wyniki w osobnym katalogu `artifacts/<data-czas>/`:
+
+- `junit.xml` — raport JUnit z przebiegu testu.
+- `playwright/` — katalog ze zrzutem ekranu w przypadku błędu.
+- `faktura.pdf` — faktura zapisana po pomyślnym wykonaniu kroku pobierania.
+
+
 
 ## Skład zespołu 
 - Jacek Urbanowicz

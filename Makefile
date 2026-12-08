@@ -30,12 +30,15 @@ import: $(IMPORTER_PYTHON)
 
 BASE_URL ?= https://localhost
 
-.PHONY: test-setup test
+ifeq ($(MAKECMDGOALS),test)
+export E2E_RUN_DIR := artifacts/$(shell $(PYTHON) -c "from datetime import datetime; print(datetime.now().strftime('%Y%m%d-%H%M%S-%f'))")
+endif
 
-test-setup:
+$(TEST_PYTHON):
 	$(PYTHON) -m venv tests/.venv
 	"$(TEST_PYTHON)" -m pip install -r tests/requirements.txt
 	"$(TEST_PYTHON)" -m playwright install chromium
 
-test:
-	"$(TEST_PYTHON)" -m pytest tests/ --browser chromium --base-url="$(BASE_URL)" --junitxml=artifacts/junit.xml --screenshot=only-on-failure --output=artifacts/playwright
+.PHONY: test
+test: $(TEST_PYTHON)
+	"$(TEST_PYTHON)" -m pytest tests/ --browser chromium --base-url="$(BASE_URL)" --junitxml="$(E2E_RUN_DIR)/junit.xml" --screenshot=only-on-failure --output="$(E2E_RUN_DIR)/playwright"
