@@ -62,6 +62,29 @@ Przy pierwszym uruchomieniu `make` automatycznie utworzy środowisko wirtualne `
 ```bash
 make import-setup
 ```
+## Uruchamianie testów E2E
+
+Po przygotowaniu pliku `.env` i uruchomieniu sklepu wykonaj w głównym katalogu repozytorium:
+
+```bash
+make test
+```
+
+Przy pierwszym uruchomieniu Make tworzy środowisko wirtualne `tests/.venv`, instaluje pakiety z `tests/requirements.txt` i pobiera Chromium. Następnie uruchamia cały scenariusz w trybie headless. Przy kolejnych uruchomieniach korzysta z przygotowanego środowiska.
+
+Domyślny adres sklepu to `https://localhost`. Aby uruchomić testy pod innym adresem, podaj go w parametrze `BASE_URL`:
+
+```bash
+make test BASE_URL=https://sklep.example.org
+```
+
+Wynik testu i czas wykonania pojawiają się w terminalu. Każde uruchomienie zapisuje wyniki w osobnym katalogu `artifacts/<data-czas>/`:
+
+- `junit.xml` — raport JUnit z przebiegu testu.
+- `playwright/` — katalog ze zrzutem ekranu w przypadku błędu.
+- `faktura.pdf` — faktura zapisana po pomyślnym wykonaniu kroku pobierania.
+
+
 
 ## Skład zespołu 
 - Jacek Urbanowicz
