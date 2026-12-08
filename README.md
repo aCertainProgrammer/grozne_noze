@@ -25,8 +25,9 @@ Aby uruchomić gotowy sklep na czystym środowisku, wykonaj poniższe polecenia 
    docker compose -f deploy/compose.yaml logs prestashop
    ```
 
-2. **Inicjalizacja bazy danych (odtwarzanie zrzutu):**
-   Załaduj zapisany stan sklepu, strukturę bazy danych i konfigurację, przy użyciu polecenia:
+2. **Inicjalizacja sklepu**
+
+   `make init` instaluje i poprawia Omnibus Free 1.2.0. Używa modułu obecnego w odtworzonym sklepie albo pobiera sprawdzony ZIP od autora. Jeśli masz lokalną kopię ZIP-a, umieść ją w `deploy/omnifree.zip` albo wskaż przez `make init OMNIFREE_ZIP=/ścieżka/omnifree.zip`.
    ```bash
    make init
    ```
@@ -58,6 +59,12 @@ Po uruchomieniu kontenerów i załadowaniu bazy (`make init`), wykonaj w główn
 ```bash
 make import
 ```
+Na lokalnym sklepie importer grupuje pięć par z katalogu według atrybutu „Długość ostrza”. Każdy wariant ma własny SKU, cenę i stan. Przy przejściu z osobnych kart skrypt przenosi bieżące stany na warianty i wyłącza dawną kartę drugiej długości. Kolejny import aktualizuje ceny wariantów i zachowuje ich stan.
+
+Po imporcie katalogu skrypt uruchamia rabat 10% na 20 dostępnych prostych produktach. Wypisuje ich identyfikatory, ceny bieżące i minima sprzed obniżki. Produkty z innymi cenami specjalnymi pomija. Ponowienie importu rozpoznaje już ustawione rabaty. Jeżeli brakuje udokumentowanej historii dla wymaganej liczby produktów, etap promocji kończy się błędem i cofa nowe rabaty. Import katalogu pozostaje zapisany.
+
+`make import IMPORT_PROMOTION_COUNT=1` uruchamia partię dla jednego produktu, a `make import IMPORT_PROMOTION_COUNT=0` wykonuje sam import katalogu.
+
 Przy pierwszym uruchomieniu `make` automatycznie utworzy środowisko wirtualne `importer/.venv`, zainstaluje wymagane pakiety z `importer/requirements.txt` i uruchomi import. Jeśli w przyszłości zajdzie potrzeba ręcznego przeinstalowania zależności, użyj:
 ```bash
 make import-setup

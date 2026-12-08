@@ -11,6 +11,15 @@ from config import ImporterConfig
 from utils import ImportStats, add_lang_field, gross_to_net, plain_text_to_html, sanitize_catalog_name, slugify
 
 
+BLADE_LENGTH_PAIRS = (
+    ("1220", "18 cm", "1219", "21 cm"),
+    ("232", "24 cm", "233", "27 cm"),
+    ("2409", "18 cm", "2408", "20 cm"),
+    ("137", "24 cm", "381", "27 cm"),
+    ("2177", "12 cm", "2178", "15 cm"),
+)
+
+
 def _load_tax_rule_groups(client: PrestaShopClient) -> dict[int, int]:
     """Mapuje stawkę VAT (np. 23, 8, 5, 0) na id_tax_rules_group w PrestaShop."""
     xml_root = client.get_xml("tax_rule_groups", params={"display": "full"})
@@ -49,15 +58,15 @@ def _compute_stock_quantity(source_id: str) -> int:
     return rng.randint(1, 10)
 
 
-def _find_existing_product_id(client: PrestaShopClient, reference: str) -> int | None:
+def _find_existing_product(client: PrestaShopClient, reference: str) -> ET.Element | None:
     response_xml = client.get_xml(
         "products",
-        params={"filter[reference]": f"[{reference}]", "display": "[id]"},
+        params={
+            "filter[reference]": f"[{reference}]",
+            "display": "[id,product_type,active,price,weight,id_tax_rules_group]",
+        },
     )
-    prod_el = response_xml.find("./products/product/id")
-    if prod_el is not None and prod_el.text:
-        return int(prod_el.text)
-    return None
+    return response_xml.find("./products/product")
 
 
 def _extract_product_id(response_xml: ET.Element) -> int:
@@ -78,6 +87,7 @@ def _build_product_xml(
     category_ids: list[int],
     language_id: int,
     product_id: int | None = None,
+    active: bool = True,
 ) -> ET.Element:
     root = ET.Element("prestashop")
     prod = ET.SubElement(root, "product")
@@ -92,7 +102,7 @@ def _build_product_xml(
     ET.SubElement(prod, "reference").text = reference
     ET.SubElement(prod, "price").text = f"{price_net:.6f}"
     ET.SubElement(prod, "weight").text = f"{weight_kg:.3f}"
-    ET.SubElement(prod, "active").text = "1"
+    ET.SubElement(prod, "active").text = str(int(active))
     ET.SubElement(prod, "state").text = "1"
     ET.SubElement(prod, "minimal_quantity").text = "1"
     ET.SubElement(prod, "available_for_order").text = "1"
@@ -115,7 +125,11 @@ def _build_product_xml(
 def _update_stock(client: PrestaShopClient, product_id: int, quantity: int) -> None:
     response_xml = client.get_xml(
         "stock_availables",
-        params={"filter[id_product]": f"[{product_id}]", "display": "full"},
+        params={
+            "filter[id_product]": f"[{product_id}]",
+            "filter[id_product_attribute]": "[0]",
+            "display": "full",
+        },
     )
     stock_el = response_xml.find("./stock_availables/stock_available")
     if stock_el is None:
@@ -179,13 +193,33 @@ def import_products(
     client: PrestaShopClient,
     config: ImporterConfig,
     category_id_map: dict[str, int],
-) -> ImportStats:
+    *,
+    include_variants: bool,
+) -> tuple[ImportStats, list[int], list[dict[str, Any]]]:
     raw_products = load_products(config.products_file)
+    products_by_ref = {str(item.get("id") or "").strip(): item for item in raw_products}
+    pairs = {
+        primary: (primary_length, alternate, alternate_length)
+        for primary, primary_length, alternate, alternate_length in BLADE_LENGTH_PAIRS
+        if include_variants and primary in products_by_ref and alternate in products_by_ref
+    }
+    alternate_refs = {alternate for _, alternate, _ in pairs.values()}
+    # A partial catalog can update ordinary products while preserving already grouped pairs.
+    incomplete_parents = {
+        reference: primary
+        for primary, _, alternate, _ in BLADE_LENGTH_PAIRS
+        for reference in (primary, alternate)
+        if include_variants and reference in products_by_ref and primary not in pairs
+    }
     tax_map = _load_tax_rule_groups(client)
     stats = ImportStats()
+    promotion_candidates = []
+    variant_products = []
 
     for idx, item in enumerate(raw_products, start=1):
         source_id = str(item.get("id") or "").strip()
+        if source_id in alternate_refs:
+            continue
         name = sanitize_catalog_name(str(item.get("name") or ""))
 
         if not source_id or not name:
@@ -193,11 +227,22 @@ def import_products(
             stats.rejected += 1
             continue
 
+        pair = pairs.get(source_id)
         try:
             price_gross = Decimal(str(item["price_gross"]).strip())
             vat_rate = _parse_decimal(item.get("vat_rate"), config.default_vat_rate)
             weight_kg = _parse_decimal(item.get("weight_kg"), config.default_weight_kg)
-        except (KeyError, InvalidOperation) as exc:
+            price_net = gross_to_net(price_gross, vat_rate)
+            if pair:
+                primary_length, alternate_ref, alternate_length = pair
+                alternate = products_by_ref[alternate_ref]
+                alternate_vat = _parse_decimal(alternate.get("vat_rate"), config.default_vat_rate)
+                if alternate_vat != vat_rate:
+                    raise ValueError(f"Warianty {source_id} i {alternate_ref} mają różne stawki VAT.")
+                alternate_price = gross_to_net(Decimal(str(alternate["price_gross"])), vat_rate)
+                alternate_weight = _parse_decimal(alternate.get("weight_kg"), config.default_weight_kg)
+                name = name.removesuffix(f" {primary_length}").rstrip()
+        except (KeyError, InvalidOperation, ValueError) as exc:
             print(f"[PRODUCT][REJECTED] id={source_id} ({name}): błędna cena/VAT/waga ({exc})")
             stats.rejected += 1
             continue
@@ -210,50 +255,86 @@ def import_products(
         if not mapped_cats:
             mapped_cats = [config.root_category_id]
 
-        price_net = gross_to_net(price_gross, vat_rate)
         tax_group_id = _resolve_tax_group_id(vat_rate, tax_map)
         description_html = plain_text_to_html(str(item.get("description") or ""))
+        if pair:
+            alternate_description = plain_text_to_html(str(alternate.get("description") or ""))
+            description_html = (
+                f"<h3>{primary_length}</h3>{description_html}"
+                f"<h3>{alternate_length}</h3>{alternate_description}"
+            )
 
         try:
-            existing_id = _find_existing_product_id(client, source_id)
+            existing = _find_existing_product(client, source_id)
+            incomplete_parent_ref = incomplete_parents.get(source_id)
+            if incomplete_parent_ref is not None:
+                parent = existing if source_id == incomplete_parent_ref else _find_existing_product(client, incomplete_parent_ref)
+                if parent is not None and parent.findtext("product_type") == "combinations":
+                    print(f"[VARIANT] Pominięto {source_id}: zgrupowana karta wymaga obu długości w JSON-ie.")
+                    continue
+            existing_id = int(existing.findtext("id", "")) if existing is not None else None
+            has_combinations = existing is not None and existing.findtext("product_type") == "combinations"
+            # Keep the existing retail prices until the new base price and impacts can commit together.
+            keep_variant_prices = pair is not None and has_combinations
+            xml_payload = _build_product_xml(
+                product_id=existing_id,
+                reference=source_id,
+                name=name,
+                description_html=description_html,
+                price_net=Decimal(existing.findtext("price", "")) if keep_variant_prices else price_net,
+                weight_kg=Decimal(existing.findtext("weight", "")) if keep_variant_prices else weight_kg,
+                tax_group_id=int(existing.findtext("id_tax_rules_group", "")) if keep_variant_prices else tax_group_id,
+                category_ids=mapped_cats,
+                language_id=config.language_id,
+                active=not pair or (existing is not None and existing.findtext("active") == "1"),
+            )
             if existing_id is not None:
-                xml_payload = _build_product_xml(
-                    product_id=existing_id,
-                    reference=source_id,
-                    name=name,
-                    description_html=description_html,
-                    price_net=price_net,
-                    weight_kg=weight_kg,
-                    tax_group_id=tax_group_id,
-                    category_ids=mapped_cats,
-                    language_id=config.language_id,
-                )
                 client.put_xml(f"products/{existing_id}", xml_payload)
                 product_id = existing_id
                 stats.updated += 1
             else:
-                xml_payload = _build_product_xml(
-                    reference=source_id,
-                    name=name,
-                    description_html=description_html,
-                    price_net=price_net,
-                    weight_kg=weight_kg,
-                    tax_group_id=tax_group_id,
-                    category_ids=mapped_cats,
-                    language_id=config.language_id,
-                )
                 created_xml = client.post_xml("products", xml_payload)
                 product_id = _extract_product_id(created_xml)
                 stats.created += 1
 
-            _update_stock(client, product_id, _compute_stock_quantity(source_id))
+            quantity = _compute_stock_quantity(source_id)
+            if not pair and not has_combinations:
+                _update_stock(client, product_id, quantity)
             _sync_product_images(client, product_id, item.get("images") or [], config.assets_dir)
+
+            if pair:
+                variant_products.append({
+                    "id": product_id,
+                    "price_net": f"{price_net:.6f}",
+                    "weight_kg": f"{weight_kg:.3f}",
+                    "tax_group_id": tax_group_id,
+                    "variants": [
+                        {
+                            "reference": source_id,
+                            "length": primary_length,
+                            "price_impact": "0",
+                            "weight_impact": "0",
+                            "initial_stock": quantity,
+                        },
+                        {
+                            "reference": alternate_ref,
+                            "length": alternate_length,
+                            "price_impact": f"{alternate_price - price_net:.6f}",
+                            "weight_impact": f"{alternate_weight - weight_kg:.3f}",
+                            "initial_stock": _compute_stock_quantity(alternate_ref),
+                        },
+                    ],
+                })
+            elif not has_combinations and quantity > 0 and price_gross > 0:
+                promotion_candidates.append(product_id)
 
             if idx % 50 == 0 or idx == len(raw_products):
                 print(f"[PRODUCT] Przetworzono {idx}/{len(raw_products)}...")
 
-        except (PrestaShopAPIError, ValueError) as exc:
+        except (PrestaShopAPIError, InvalidOperation, ValueError) as exc:
             print(f"[PRODUCT][REJECTED] id={source_id} ({name}): {exc}")
             stats.rejected += 1
 
-    return stats
+    if len(variant_products) != len(pairs):
+        raise ValueError("Import danych wybranych wariantów się nie powiódł. Sprawdź komunikaty [PRODUCT][REJECTED].")
+    return stats, promotion_candidates, variant_products
