@@ -63,6 +63,16 @@ Przy pierwszym uruchomieniu `make` automatycznie utworzy środowisko wirtualne `
 make import-setup
 ```
 
+## Backup
+```bash
+make backup ARCHIVE=backups/demo.tar.gz
+```
+
+## Restore
+```bash
+make restore
+```
+
 ## Skład zespołu 
 - Jacek Urbanowicz
 - Piotr Ceberek
