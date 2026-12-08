@@ -86,6 +86,16 @@ Wynik testu i czas wykonania pojawiają się w terminalu. Każde uruchomienie za
 
 
 
+## Backup
+```bash
+make backup ARCHIVE=backups/demo.tar.gz
+```
+
+## Restore
+```bash
+make restore ARCHIVE=backups/demo.tar.gz
+```
+
 ## Skład zespołu 
 - Jacek Urbanowicz
 - Piotr Ceberek

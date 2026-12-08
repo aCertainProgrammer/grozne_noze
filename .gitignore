@@ -21,4 +21,5 @@ scraper-assets/
 scraper-images.zip
 *.log
 /scraper-images/
+/backups/
 /artifacts/
