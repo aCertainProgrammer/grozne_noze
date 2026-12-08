@@ -70,7 +70,7 @@ make backup ARCHIVE=backups/demo.tar.gz
 
 ## Restore
 ```bash
-make restore
+make restore ARCHIVE=backups/demo.tar.gz
 ```
 
 ## Skład zespołu 
