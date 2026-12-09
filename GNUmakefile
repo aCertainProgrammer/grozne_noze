@@ -58,7 +58,7 @@ init import: import-setup
 	shop=$$($(COMPOSE) ps -q prestashop); test -n "$$shop" || { echo 'Uruchom make up.' >&2; exit 1; }; \
 	project=$$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' "$$shop"); \
 	docker run --rm --network "container:$$shop" $(USER_FLAGS) "$${access[@]}" \
-	  -e HOME=/tmp -e COMPOSE_PROJECT_NAME="$$project" -v "$$socket:/var/run/docker.sock" \
+	  -e PYTHONUNBUFFERED=1 -e HOME=/tmp -e COMPOSE_PROJECT_NAME="$$project" -v "$$socket:/var/run/docker.sock" \
 	  -v "$$repo:/project" -v "$$repo/deploy:/source-deploy:ro" --tmpfs /project/deploy:mode=1777 -w /project \
 	  "$(TOOLS_IMAGE)" bash -ec 'cp -R /source-deploy/. deploy/; \
 	    find deploy -type f \( -name "*.sh" -o -name "*.patch" \) -exec sed -i "s/\r$$//" {} +; \
@@ -76,3 +76,28 @@ test:
 
 backup dump restore:
 	$(MAKE) -f Makefile $@
+
+# Osobny katalog dla nowego pobrania chroni katalog używany przez importer.
+SCRAPER_LIMIT ?= 1000
+SCRAPER_OUTPUT ?= artifacts/scraper/results
+SCRAPER_IMAGE := grozne-noze-scraper:local
+
+define SCRAPER_IMAGE_FILE
+FROM python:3.12-slim-bookworm
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+endef
+export SCRAPER_IMAGE_FILE
+
+.PHONY: scraper scraper-test scraper-image
+scraper-image:
+	@printf '%s\n' "$$SCRAPER_IMAGE_FILE" | docker build -t "$(SCRAPER_IMAGE)" -f - scraper
+
+scraper: scraper-image
+	docker run --rm $(USER_FLAGS) -e HOME=/tmp -v "$(REPO_PATH):/project" -w /project "$(SCRAPER_IMAGE)" \
+	  python -m scraper --limit "$(SCRAPER_LIMIT)" --output "$(SCRAPER_OUTPUT)" \
+	  --assets scraper-assets --cache .scraper-cache
+
+scraper-test: scraper-image
+	docker run --rm $(USER_FLAGS) -e HOME=/tmp -v "$(REPO_PATH):/project" -w /project "$(SCRAPER_IMAGE)" \
+	  python -m pytest scraper/tests -q
