@@ -34,3 +34,5 @@ INSERT IGNORE INTO ps_webservice_permission (resource, method, id_webservice_acc
 COMMIT;
 SQL
 '
+
+bash "$deploy_dir/install-omnifree.sh"
