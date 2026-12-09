@@ -53,3 +53,6 @@ SQL
 '
 
 bash "$deploy_dir/install-omnifree.sh"
+docker compose -f deploy/compose.yaml cp deploy/modules/gncookies prestashop:/var/www/html/modules/gncookies
+docker compose -f deploy/compose.yaml exec -T prestashop chown -R www-data:www-data /var/www/html/modules/gncookies
+docker compose -f deploy/compose.yaml exec -T prestashop php bin/console prestashop:module install gncookies
