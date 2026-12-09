@@ -1,0 +1,246 @@
+:root {
+  --gn-red: #982c2c;
+  --gn-red-hover: #762020;
+}
+
+.btn-primary {
+  background-color: var(--gn-red);
+  color: #fff;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--gn-red-hover);
+  color: #fff;
+}
+
+
+@media (min-width: 1200px) {
+  #header #_desktop_top_menu .top-menu[data-depth="0"] > li > a {
+    font-size: 13px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+
+/* Kolory i typografia sklepu */
+:root {
+  --gn-ink: #28241f;
+  --gn-muted: #61594f;
+  --gn-paper: #faf8f4;
+  --gn-line: #ded8ce;
+  --gn-red: #822d28;
+  --gn-red-hover: #64221f;
+}
+
+body { color: var(--gn-ink); }
+#wrapper { background: var(--gn-paper); box-shadow: none; }
+#header { background: white; box-shadow: 0 1px 0 var(--gn-line); }
+#header .header-nav { background: #f5f2ec; border-bottom: 1px solid var(--gn-line); }
+#header .header-top a[data-depth="0"] { color: var(--gn-ink); }
+#header .top-menu a:hover, #header .header-nav a:hover { color: var(--gn-red); }
+#header .header-top .search-widget form input {
+  background: #f7f5f1;
+  border: 1px solid var(--gn-line);
+  border-radius: 4px;
+}
+#header .header-nav .blockcart.active { background: var(--gn-red); }
+#header .logo { max-width: 100%; height: auto; }
+#header .header-top .popover { border: 1px solid var(--gn-line); }
+
+#main h1, .featured-products > h2, #custom-text h2 {
+  color: var(--gn-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+#main h1 { line-height: 1.15; }
+#wrapper .breadcrumb { padding-top: .75rem; }
+#wrapper .breadcrumb li a { color: var(--gn-muted); }
+
+#index #wrapper .banner { display: block; margin-bottom: 1.5rem; }
+#index #wrapper .banner img { display: block; width: 100%; height: auto; }
+#index #custom-text {
+  padding: clamp(1.25rem, 4vw, 3rem);
+  border-top: 2px solid var(--gn-red);
+  background: white;
+}
+#index .featured-products > h2 {
+  text-align: left;
+  text-transform: none;
+  margin: 2rem 0 1.25rem;
+}
+
+/* Katalog, filtry i karta produktu */
+.product-miniature .thumbnail-container, #search_filters, #subcategories,
+.block-category, .product-information .tabs, .cart-grid .card,
+body#checkout section.checkout-step {
+  background-color: white;
+  border: 1px solid var(--gn-line);
+  box-shadow: none;
+}
+.product-miniature .product-title a { color: var(--gn-ink); }
+.product-miniature .product-title a:hover { color: var(--gn-red); }
+.product-price, .product-miniature .product-price-and-shipping { color: var(--gn-red); }
+.product-flags li.product-flag { background: var(--gn-red); }
+.product-cover img { box-shadow: none; }
+.product-images > li.thumb-container > .thumb.selected,
+.product-images > li.thumb-container > .thumb:hover { border-color: var(--gn-red); }
+.tabs .nav-tabs .nav-link.active, .tabs .nav-tabs .nav-link:hover {
+  color: var(--gn-red);
+  border-bottom-color: var(--gn-red);
+}
+
+/* Koszyk, formularze i stopka */
+.btn-primary {
+  background-color: var(--gn-red);
+  color: white;
+  border-radius: 3px;
+  box-shadow: none;
+}
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active {
+  background-color: var(--gn-red-hover);
+  color: white;
+}
+body :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--gn-red);
+  outline-offset: 2px;
+}
+.cart-summary .cart-total { font-weight: 700; }
+body#checkout section.checkout-step.-current { border-top: 3px solid var(--gn-red); }
+#footer { background: white; }
+.footer-container { border-top: 1px solid var(--gn-line); box-shadow: none; }
+.footer-container li a { color: var(--gn-muted); }
+.footer-container li a:hover { color: var(--gn-red); }
+
+@media (max-width: 767px) {
+  #index .featured-products > h2 { margin-top: 1.5rem; }
+  #header .header-nav .top-logo img { max-height: 36px; width: auto; }
+}
+
+
+/* Akcenty na jasnym tle sklepu */
+#wrapper a:not([class]), #subcategories .subcategory-name,
+#footer .block-contact a, #footer .copyright a, #footer > .container a._blank,
+#header .top-menu a:hover {
+  color: var(--gn-red);
+}
+#subcategories .subcategory-name:hover, #footer .block-contact a:hover {
+  color: var(--gn-red-hover);
+  text-decoration: underline;
+}
+
+/* Pozycja panelu wynika z wysokosci widocznego paska menu. */
+@media (min-width: 768px) {
+  #header #_desktop_top_menu { position: relative; }
+  #header #_desktop_top_menu > .top-menu,
+  #header #_desktop_top_menu > .top-menu > li { position: static; }
+  #header #_desktop_top_menu > .top-menu > li > .sub-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    min-width: 100%;
+    margin: 0;
+    transform: none;
+    z-index: 1000;
+  }
+}
+
+
+/* Akcenty motywu Classic na kartach podkategorii, w paginacji i stopce. */
+#subcategories ul li:hover .subcategory-image a,
+#subcategories ul li .subcategory-image a:focus-visible {
+  border-color: var(--gn-red);
+}
+#wrapper .pagination .current a,
+#wrapper .pagination a[aria-current="page"],
+#wrapper .pagination a:hover,
+#wrapper .pagination a:focus-visible,
+#footer .footer-container .copyright a,
+#footer a[href*="prestashop.com"] {
+  color: var(--gn-red);
+}
+#footer a[href*="prestashop.com"]:hover {
+  color: var(--gn-red-hover);
+  text-decoration: underline;
+}
+
+
+/* Przycisk rozwijania w drzewie kategorii Classic ma pozycje absolutna. */
+.block-categories .category-sub-menu li[data-depth] > a {
+  display: block;
+  padding-right: 2rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#footer .footer-container .row > .col-md-12 > p.text-sm-center > a,
+#footer .footer-container p.text-sm-center > a._blank,
+#footer .footer-container p.text-sm-center > a._blank:visited {
+  color: var(--gn-red);
+}
+#footer .footer-container p.text-sm-center > a._blank:hover {
+  color: var(--gn-red-hover);
+  text-decoration: underline;
+}
+
+
+/* Aktywny rodzic pozostaje wyrozniony podczas wyboru podkategorii. */
+#header #_desktop_top_menu .top-menu li:hover > a.dropdown-item,
+#header #_desktop_top_menu .top-menu li:focus-within > a.dropdown-item,
+#header #_desktop_top_menu .top-menu li.current > a.dropdown-item,
+#header #_mobile_top_menu .top-menu a.dropdown-item:focus-visible,
+.block-categories .category-sub-menu li[data-depth] > a:hover,
+.block-categories .category-sub-menu li[data-depth] > a:focus-visible,
+.block-categories .category-sub-menu li[data-depth] > .navbar-toggler:is(:hover, :focus-visible),
+.block-categories .category-sub-menu li[data-depth] > .navbar-toggler:is(:hover, :focus-visible) i,
+.block-categories .category-sub-menu li[data-depth] > .arrows:is(:hover, :focus-visible) i,
+.block-categories .category-sub-menu .arrows i:hover {
+  color: var(--gn-red);
+}
+
+
+/* Customer Reassurance: osobna kolumna na ikone i tekst. */
+.blockreassurance_product > div:has(> .item-product) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: .65rem;
+  row-gap: .15rem;
+  align-items: start;
+  margin-bottom: .85rem;
+}
+.blockreassurance_product .item-product {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  float: none;
+  margin: 0;
+}
+.blockreassurance_product .item-product:empty { display: none; }
+.blockreassurance_product .block-title,
+.blockreassurance_product .block-description {
+  display: block;
+  grid-column: 2;
+  margin: 0;
+  text-align: left;
+  line-height: 1.4;
+}
+.blockreassurance_product .block-title { font-weight: 600; }
+.blockreassurance_product .block-description { font-size: .9375rem; }
+.blockreassurance_product .block-description p { margin: 0; }
+.blockreassurance_product > div:has(> .item-product) > br { display: none; }
+
+
+/* Wspolny akcent interakcji dla linkow tekstowych na jasnym tle sklepu. */
+body :is(#header, #wrapper, #footer, .modal-content)
+a:not(.btn, .dropdown-toggle, .product-flag):is(:hover, :focus-visible) {
+  color: var(--gn-red);
+}
+
+/* Classic przypisuje kolor rowniez etykiecie w koszyku i akcji miniatury. */
+#cart .cart-item .product-line-info a.label:is(:hover, :focus-visible),
+#cart .cart-item .product-line-info a:is(:hover, :focus-visible) .label,
+body .product-miniature .highlighted-informations .quick-view:is(:hover, :focus-visible),
+body .product-miniature .highlighted-informations .quick-view:is(:hover, :focus-visible) i {
+  color: var(--gn-red);
+}

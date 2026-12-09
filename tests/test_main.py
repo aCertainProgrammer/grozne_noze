@@ -10,10 +10,12 @@ from urllib.parse import quote_plus, urljoin
 
 def add_products(page: Page):
     added_ids = set()
-    categories = ["/19-stale-rdzewne-weglowe", "/10-ksztaty-nozy"]
+    categories = ["Kształty noży", "Noże wg. zastosowań"]
 
     for category in categories:
-        page.goto(category)
+        page.goto("/")
+        page.get_by_role("link", name=category, exact=True).click()
+
         cards = page.get_by_role("main").get_by_role("article")
         expect(cards.first).to_be_visible()
 
@@ -149,13 +151,15 @@ def complete_order(page: Page):
     page.get_by_role("button",name="DALEJ").click()
 
     carrier = page.get_by_role("radio", name="Kurier Standard")
-    expect(carrier).to_be_visible()
     carrier.check()
     expect(carrier).to_be_checked()
-    page.locator("#checkout-delivery-step").get_by_role("button", name="Dalej").click()
-    
-    page.get_by_label("Zapłać gotówką przy odbiorze").check()
-    expect(page.get_by_label("Zapłać gotówką przy odbiorze")).to_be_checked()
+
+    page.locator('button[name="confirmDeliveryOption"]').click()
+
+    payment = page.get_by_label("Zapłać gotówką przy odbiorze")
+    payment.check()
+    expect(payment).to_be_checked()
+
     page.get_by_role("checkbox",name="Zgadzam się z warunkami").check()
     expect(page.get_by_label("Zgadzam się z warunkami")).to_be_checked()
     page.get_by_role("button",name="ZŁÓŻ ZAMÓWIENIE").click()

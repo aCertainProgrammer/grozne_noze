@@ -1,0 +1,7 @@
+@media (min-width: 1200px) {
+  #header #_desktop_top_menu .top-menu[data-depth="0"] > li > a {
+    font-size: 13px;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}

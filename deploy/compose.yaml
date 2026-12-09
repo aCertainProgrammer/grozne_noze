@@ -18,6 +18,7 @@ services:
       - db
     volumes:
       - prestashop_data:/var/www/html
+      - ../shop/themes/grozne-noze:/var/www/html/themes/grozne-noze
 
   db:
     image: mysql:8.0

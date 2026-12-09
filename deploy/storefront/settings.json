@@ -1,0 +1,265 @@
+{
+  "categories": [
+    {
+      "id_category": 3,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Kształty noży",
+      "description": "<table>\n<tbody>\n<tr>\n<td><strong><span></span></strong></td>\n<td><span>Porównaj profile ostrzy i wybierz kształt, który odpowiada temu, jak kroisz na co dzień.</span></td>\n</tr>\n</tbody>\n</table>",
+      "additional_description": "",
+      "link_rewrite": "ksztaty-nozy",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 2
+    },
+    {
+      "id_category": 4,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Noże Gyuto",
+      "description": "",
+      "additional_description": "",
+      "link_rewrite": "noze-gyuto",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 3
+    },
+    {
+      "id_category": 5,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Noże Bunka",
+      "description": "",
+      "additional_description": "",
+      "link_rewrite": "noze-bunka",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 3
+    },
+    {
+      "id_category": 6,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Noże wg. zastosowań",
+      "description": "<table>\n<tbody>\n<tr>\n<td><strong><span></span></strong></td>\n<td><span>Wybierz nóż do konkretnego zadania - od przygotowania sushi po krojenie pieczywa.</span></td>\n</tr>\n</tbody>\n</table>",
+      "additional_description": "",
+      "link_rewrite": "noze-wg-zastosowan",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 2
+    },
+    {
+      "id_category": 7,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Noże do sushi",
+      "description": "",
+      "additional_description": "",
+      "link_rewrite": "noze-do-sushi",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 6
+    },
+    {
+      "id_category": 8,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Noże do pieczywa i akcesoria cukiernicze",
+      "description": "",
+      "additional_description": "",
+      "link_rewrite": "noze-do-pieczywa-i-akcesoria-cukiernicze",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 6
+    },
+    {
+      "id_category": 9,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Stale nierdzewne",
+      "description": "<table>\n<tbody>\n<tr>\n<td><strong><span></span></strong></td>\n<td><span>Poznaj noże ze stali nierdzewnych. Wybierz VG-10 lub AUS-8, żeby zobaczyć modele wykonane z danego gatunku stali.</span></td>\n</tr>\n</tbody>\n</table>",
+      "additional_description": "",
+      "link_rewrite": "stale-nierdzewne",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 2
+    },
+    {
+      "id_category": 10,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "VG-10",
+      "description": "",
+      "additional_description": "",
+      "link_rewrite": "vg-10",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 9
+    },
+    {
+      "id_category": 11,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "AUS-8",
+      "description": "",
+      "additional_description": "",
+      "link_rewrite": "aus-8",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 9
+    },
+    {
+      "id_category": 12,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Stale rdzewne/węglowe",
+      "description": "<table>\n<tbody>\n<tr>\n<td><strong><span></span></strong></td>\n<td><span>Odkryj noże ze stali węglowych i innych stali podatnych na korozję. Takie ostrza wymagają osuszenia po użyciu i z czasem mogą pokryć się patyną.</span></td>\n</tr>\n</tbody>\n</table>",
+      "additional_description": "",
+      "link_rewrite": "stale-rdzewne-weglowe",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 2
+    },
+    {
+      "id_category": 13,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Aogami Super",
+      "description": "",
+      "additional_description": "",
+      "link_rewrite": "aogami-super",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 12
+    },
+    {
+      "id_category": 14,
+      "id_shop": 1,
+      "id_lang": 1,
+      "name": "Shirogami 2",
+      "description": "",
+      "additional_description": "",
+      "link_rewrite": "shirogami-2",
+      "meta_title": "",
+      "meta_keywords": "",
+      "meta_description": "",
+      "parent": 12
+    }
+  ],
+  "config": {
+    "HOME_FEATURED_NBR": "8",
+    "NEW_PRODUCTS_NBR": "8",
+    "PS_FAVICON": "favicon.ico",
+    "PS_LOGO": "logo-1796844727.jpg",
+    "PS_SHOP_EMAIL": "szymonkrasniewski@gmail.com",
+    "PS_SHOP_NAME": "Groźne noże"
+  },
+  "banner": {
+    "BANNER_DESC": "",
+    "BANNER_IMG": "c529dfd34d90ca79c6069a6b19a2e447.png",
+    "BANNER_LINK": "localhost/4-noze-gyuto"
+  },
+  "menu": [
+    3,
+    6,
+    9,
+    12
+  ],
+  "links": [
+    {
+      "id_link_block": 1,
+      "id_hook": 48,
+      "position": 0,
+      "content": "{\"cms\":[false],\"static\":[false],\"product\":[\"prices-drop\",\"new-products\",\"best-sales\"],\"category\":[false]}"
+    },
+    {
+      "id_link_block": 2,
+      "id_hook": 48,
+      "position": 1,
+      "content": "{\"cms\":[false],\"static\":[\"contact\",\"sitemap\",\"stores\"],\"product\":[false],\"category\":[false]}"
+    }
+  ],
+  "linkLang": [
+    {
+      "id_link_block": 1,
+      "id_lang": 1,
+      "name": "Produkty",
+      "custom_content": null
+    },
+    {
+      "id_link_block": 2,
+      "id_lang": 1,
+      "name": "O sklepie",
+      "custom_content": null
+    }
+  ],
+  "trust": [
+    {
+      "id_psreassurance": 1,
+      "icon": "//modules/blockreassurance/views/img/reassurance/pack2/security.svg",
+      "custom_icon": "",
+      "status": 1,
+      "position": 1,
+      "type_link": 0,
+      "id_cms": 0,
+      "date_add": "2026-12-09 20:44:07",
+      "date_upd": "2026-12-09 20:44:07"
+    },
+    {
+      "id_psreassurance": 2,
+      "icon": "//modules/blockreassurance/views/img/reassurance/pack2/carrier.svg",
+      "custom_icon": "",
+      "status": 1,
+      "position": 2,
+      "type_link": 0,
+      "id_cms": 0,
+      "date_add": "2026-12-09 20:44:21",
+      "date_upd": "2026-12-09 20:44:21"
+    },
+    {
+      "id_psreassurance": 3,
+      "icon": "//modules/blockreassurance/views/img/reassurance/pack2/parcel.svg",
+      "custom_icon": "",
+      "status": 1,
+      "position": 3,
+      "type_link": 0,
+      "id_cms": 0,
+      "date_add": "2026-12-09 20:44:32",
+      "date_upd": "2026-12-09 20:44:32"
+    }
+  ],
+  "trustLang": [
+    {
+      "id_psreassurance": 1,
+      "id_lang": 1,
+      "title": "\tTwoje zamówienie",
+      "description": "\tPrzed potwierdzeniem zakupu możesz sprawdzić produkty, ich liczbę i łączny koszt zamówienia.",
+      "link": ""
+    },
+    {
+      "id_psreassurance": 2,
+      "id_lang": 1,
+      "title": "Dostawa",
+      "description": "\tDostępne sposoby dostawy i ich koszt zobaczysz podczas składania zamówienia.",
+      "link": ""
+    },
+    {
+      "id_psreassurance": 3,
+      "id_lang": 1,
+      "title": "Zwroty",
+      "description": "Chcesz zwrócić produkt? Napisz do nas przez formularz kontaktowy i podaj numer zamówienia.",
+      "link": ""
+    }
+  ]
+}
