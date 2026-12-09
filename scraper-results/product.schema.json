@@ -1,0 +1,188 @@
+{
+  "$defs": {
+    "Image": {
+      "additionalProperties": false,
+      "properties": {
+        "source_url": {
+          "format": "uri",
+          "maxLength": 2083,
+          "minLength": 1,
+          "title": "Source Url",
+          "type": "string"
+        },
+        "local_path": {
+          "minLength": 1,
+          "title": "Local Path",
+          "type": "string"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "exclusiveMinimum": 0,
+          "title": "Height",
+          "type": "integer"
+        },
+        "size_bytes": {
+          "exclusiveMinimum": 0,
+          "maximum": 300000,
+          "title": "Size Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source_url",
+        "local_path",
+        "width",
+        "height",
+        "size_bytes"
+      ],
+      "title": "Image",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "source_url": {
+      "format": "uri",
+      "maxLength": 2083,
+      "minLength": 1,
+      "title": "Source Url",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "description": {
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "price_gross": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "title": "Price Gross"
+    },
+    "currency": {
+      "const": "PLN",
+      "default": "PLN",
+      "title": "Currency",
+      "type": "string"
+    },
+    "vat_rate": {
+      "anyOf": [
+        {
+          "maximum": 100.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Vat Rate"
+    },
+    "weight_kg": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Weight Kg"
+    },
+    "attributes": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Attributes",
+      "type": "object"
+    },
+    "category_ids": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Category Ids",
+      "type": "array"
+    },
+    "image_urls": {
+      "items": {
+        "format": "uri",
+        "maxLength": 2083,
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Image Urls",
+      "type": "array"
+    },
+    "images": {
+      "items": {
+        "$ref": "#/$defs/Image"
+      },
+      "minItems": 1,
+      "title": "Images",
+      "type": "array"
+    },
+    "source_available": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Available"
+    },
+    "scraped_at": {
+      "title": "Scraped At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "source_url",
+    "name",
+    "description",
+    "price_gross",
+    "category_ids",
+    "image_urls",
+    "images",
+    "scraped_at"
+  ],
+  "title": "Product",
+  "type": "object"
+}

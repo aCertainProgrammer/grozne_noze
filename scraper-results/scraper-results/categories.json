@@ -1,0 +1,74 @@
+[
+  {
+    "id": "/category/specjalistyczne-noze-japonskie",
+    "name": "Kształty noży",
+    "parent_id": null,
+    "source_url": "https://japonskienoze.pl/category/specjalistyczne-noze-japonskie"
+  },
+  {
+    "id": "/category/noze-specjalistyczne-gyuto",
+    "name": "Noże Gyuto",
+    "parent_id": "/category/specjalistyczne-noze-japonskie",
+    "source_url": "https://japonskienoze.pl/category/noze-specjalistyczne-gyuto"
+  },
+  {
+    "id": "/category/noze-specjalne-noze-bunka",
+    "name": "Noże Bunka",
+    "parent_id": "/category/specjalistyczne-noze-japonskie",
+    "source_url": "https://japonskienoze.pl/category/noze-specjalne-noze-bunka"
+  },
+  {
+    "id": "/category/noze-wg-zastosowan",
+    "name": "Noże wg. zastosowań",
+    "parent_id": null,
+    "source_url": "https://japonskienoze.pl/category/noze-wg-zastosowan"
+  },
+  {
+    "id": "/category/noze-do-sushi",
+    "name": "Noże do sushi",
+    "parent_id": "/category/noze-wg-zastosowan",
+    "source_url": "https://japonskienoze.pl/category/noze-do-sushi"
+  },
+  {
+    "id": "/category/noze-do-pieczywa-i-ciast",
+    "name": "Noże do pieczywa i akcesoria cukiernicze",
+    "parent_id": "/category/noze-wg-zastosowan",
+    "source_url": "https://japonskienoze.pl/category/noze-do-pieczywa-i-ciast"
+  },
+  {
+    "id": "/pl/menu/stale-nierdzewne-1433.html",
+    "name": "Stale nierdzewne",
+    "parent_id": null,
+    "source_url": "https://japonskienoze.pl/pl/menu/stale-nierdzewne-1433.html"
+  },
+  {
+    "id": "/category/stal-vg-10",
+    "name": "VG-10",
+    "parent_id": "/pl/menu/stale-nierdzewne-1433.html",
+    "source_url": "https://japonskienoze.pl/category/stal-vg-10"
+  },
+  {
+    "id": "/category/stal-aus-8",
+    "name": "AUS-8",
+    "parent_id": "/pl/menu/stale-nierdzewne-1433.html",
+    "source_url": "https://japonskienoze.pl/category/stal-aus-8"
+  },
+  {
+    "id": "/pl/menu/stale-rdzewne-weglowe-1425.html",
+    "name": "Stale rdzewne/węglowe",
+    "parent_id": null,
+    "source_url": "https://japonskienoze.pl/pl/menu/stale-rdzewne-weglowe-1425.html"
+  },
+  {
+    "id": "/category/stal-aogami-super",
+    "name": "Aogami Super",
+    "parent_id": "/pl/menu/stale-rdzewne-weglowe-1425.html",
+    "source_url": "https://japonskienoze.pl/category/stal-aogami-super"
+  },
+  {
+    "id": "/category/stal-shirogami-2",
+    "name": "Shirogami#2",
+    "parent_id": "/pl/menu/stale-rdzewne-weglowe-1425.html",
+    "source_url": "https://japonskienoze.pl/category/stal-shirogami-2"
+  }
+]
