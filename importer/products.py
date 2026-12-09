@@ -1,10 +1,14 @@
 import json
+import os
 import random
 import re
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
+
+from requests import RequestException
 
 from assets import prepare_images
 from client import PrestaShopAPIError, PrestaShopClient
@@ -153,17 +157,20 @@ def _sync_product_images(
     product_id: int,
     images: list[dict[str, Any]],
     assets_dir: Path,
+    *,
+    check_existing: bool,
 ) -> None:
     if not images:
         return
 
-    try:
-        existing_xml = client.get_xml(f"images/products/{product_id}")
-        if existing_xml.findall(".//declination"):
-            return
-    except PrestaShopAPIError as exc:
-        if exc.status_code != 404:
-            raise
+    if check_existing:
+        try:
+            existing_xml = client.get_xml(f"images/products/{product_id}")
+            if existing_xml.findall(".//declination"):
+                return
+        except PrestaShopAPIError as exc:
+            if exc.status_code != 404:
+                raise
 
     for img in images:
         rel_path = str(img.get("local_path") or "").strip()
@@ -171,9 +178,43 @@ def _sync_product_images(
             continue
         img_path = assets_dir / rel_path
         if not img_path.is_file():
-            print(f"[IMAGE][WARN] Brak pliku zdjęcia: {img_path}")
-            continue
+            raise FileNotFoundError(f"Brak pliku zdjęcia: {img_path}")
         client.post_image(product_id, img_path)
+
+
+def _upload_images(config: ImporterConfig, jobs: dict, workers: int) -> None:
+    if not jobs:
+        return
+
+    # Każdy worker ma własną sesję HTTP. Galeria produktu trafia do jednego workera.
+    def upload_batch(batch):
+        api = PrestaShopClient(config)
+        failed = 0
+        with api.session:
+            for index, (product_id, (images, check_existing)) in enumerate(batch, 1):
+                try:
+                    _sync_product_images(
+                        api, product_id, images, config.assets_dir,
+                        check_existing=check_existing,
+                    )
+                except (PrestaShopAPIError, RequestException, OSError, ET.ParseError) as exc:
+                    failed += 1
+                    print(f"[IMAGE][ERROR] Produkt {product_id}: {exc}", flush=True)
+                if index % 25 == 0:
+                    print(f"[IMAGE] Przetworzono {index}/{len(batch)} galerii w partii.", flush=True)
+        return failed
+
+    print(f"[IMAGE] Galerie: {len(jobs)}. Równoległe wysyłki: {workers}.", flush=True)
+    batches = [[] for _ in range(workers)]
+    for index, job in enumerate(jobs.items()):
+        batches[index % workers].append(job)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(upload_batch, batch) for batch in batches if batch]
+        failed = sum(future.result() for future in as_completed(futures))
+    if failed:
+        raise RuntimeError(f"Błąd wysyłki zdjęć dla {failed} produktów. Sprawdź wpisy [IMAGE][ERROR].")
+    print(f"[IMAGE] Zakończono obsługę {len(jobs)} galerii.", flush=True)
 
 
 def _parse_decimal(raw: Any, default: Decimal) -> Decimal:
@@ -197,6 +238,10 @@ def import_products(
     *,
     include_variants: bool,
 ) -> tuple[ImportStats, list[int], list[dict[str, Any]]]:
+    image_workers = int(os.getenv("IMPORT_IMAGE_WORKERS", "4"))
+    if image_workers < 1:
+        raise ValueError("IMPORT_IMAGE_WORKERS musi wynosić co najmniej 1.")
+
     raw_products = load_products(config.products_file)
     prepare_images(raw_products, config.assets_dir)
     products_by_ref = {str(item.get("id") or "").strip(): item for item in raw_products}
@@ -215,6 +260,7 @@ def import_products(
     }
     tax_map = _load_tax_rule_groups(client)
     stats = ImportStats()
+    image_jobs = {}
     promotion_candidates = []
     variant_products = []
 
@@ -302,7 +348,8 @@ def import_products(
             quantity = _compute_stock_quantity(source_id)
             if not pair and not has_combinations:
                 _update_stock(client, product_id, quantity)
-            _sync_product_images(client, product_id, item.get("images") or [], config.assets_dir)
+            if item.get("images"):
+                image_jobs.setdefault(product_id, (item["images"], existing_id is not None))
 
             if pair:
                 variant_products.append({
@@ -339,4 +386,5 @@ def import_products(
 
     if len(variant_products) != len(pairs):
         raise ValueError("Import danych wybranych wariantów się nie powiódł. Sprawdź komunikaty [PRODUCT][REJECTED].")
+    _upload_images(config, image_jobs, min(image_workers, len(image_jobs) or 1))
     return stats, promotion_candidates, variant_products

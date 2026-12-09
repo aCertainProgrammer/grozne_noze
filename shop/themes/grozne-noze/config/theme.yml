@@ -1,0 +1,13 @@
+parent: classic
+name: grozne-noze
+display_name: "Groźne noże"
+version: 1.0.0
+
+assets:
+  use_parent_assets: true
+  css:
+    all:
+      - id: grozne-noze-style
+        path: assets/css/sklep.css
+        media: all
+        priority: 200

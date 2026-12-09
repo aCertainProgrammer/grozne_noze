@@ -22,7 +22,8 @@ Wklej wynik do `.env`. Skrypt inicjalizacji sam nada uprawnienia w sklepie.
 
 ```bash
 docker compose -f deploy/compose.yaml up -d --build
-make init import
+make init
+make import IMPORT_IMAGE_WORKERS=4
 ```
 
 `init` czeka na sklep i bazę, stosuje ustawienia z SQL i rejestruje klucz API.

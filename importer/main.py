@@ -58,8 +58,13 @@ def main() -> int:
             return status
 
     if promotion_count:
-        return run_shop_php("apply-promotions.php", str(promotion_count), *map(str, promotion_candidates))
+        status = run_shop_php("apply-promotions.php", str(promotion_count), *map(str, promotion_candidates))
 
+        if status:
+            return status
+
+    if local_shop:
+        return subprocess.run([sys.executable, str(PROJECT_ROOT / "deploy" / "apply-storefront.py")]).returncode
     return 0
 
 
