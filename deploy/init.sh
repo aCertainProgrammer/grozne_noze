@@ -11,6 +11,17 @@ compose exec -T -u root prestashop sh -ec '
 wait_for_shop
 wait_for_db
 db_mysql < "$deploy_dir/init.sql"
+db_mysql < "$deploy_dir/cms.sql"
+# Blok 2 to „O sklepie” w konfiguracji motywu. Zachowaj jego pozostałe linki.
+db_mysql <<'SQL'
+UPDATE ps_link_block AS block
+JOIN ps_hook AS hook ON hook.id_hook = block.id_hook AND hook.name = 'displayFooter'
+SET block.content = JSON_SET(block.content, '$.cms', JSON_ARRAY('4', '3', '2', '1', '5'))
+WHERE block.id_link_block = 2;
+SQL
+compose exec -T -u www-data prestashop php -r 'require "/var/www/html/config/config.inc.php"; Tools::clearAllCache();'
+
+curl -kfSsL --max-redirs 3 --max-time 30 https://localhost/ | python3 "$deploy_dir/check-footer.py"
 
 # Wartość klucza pozostaje w kontenerze i trafia do bazy przez stdin.
 compose exec -T db sh -ec '
@@ -42,3 +53,6 @@ SQL
 '
 
 bash "$deploy_dir/install-omnifree.sh"
+docker compose -f deploy/compose.yaml cp deploy/modules/gncookies prestashop:/var/www/html/modules/gncookies
+docker compose -f deploy/compose.yaml exec -T prestashop chown -R www-data:www-data /var/www/html/modules/gncookies
+docker compose -f deploy/compose.yaml exec -T prestashop php bin/console prestashop:module install gncookies
