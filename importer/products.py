@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 from xml.etree import ElementTree as ET
 
+from assets import prepare_images
 from client import PrestaShopAPIError, PrestaShopClient
 from config import ImporterConfig
 from utils import ImportStats, add_lang_field, gross_to_net, plain_text_to_html, sanitize_catalog_name, slugify
@@ -197,6 +198,7 @@ def import_products(
     include_variants: bool,
 ) -> tuple[ImportStats, list[int], list[dict[str, Any]]]:
     raw_products = load_products(config.products_file)
+    prepare_images(raw_products, config.assets_dir)
     products_by_ref = {str(item.get("id") or "").strip(): item for item in raw_products}
     pairs = {
         primary: (primary_length, alternate, alternate_length)

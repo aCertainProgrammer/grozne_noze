@@ -25,13 +25,12 @@ init:
 
 $(IMPORTER_PYTHON):
 	$(PYTHON) -m venv importer/.venv
-	$(IMPORTER_PYTHON) -m pip install -r importer/requirements.txt
 
-import-setup:
-	$(PYTHON) -m venv importer/.venv
+import-setup importer/.venv/.installed: importer/requirements.txt | $(IMPORTER_PYTHON)
 	$(IMPORTER_PYTHON) -m pip install -r importer/requirements.txt
+	$(IMPORTER_PYTHON) -c "from pathlib import Path; Path('importer/.venv/.installed').touch()"
 
-import: $(IMPORTER_PYTHON)
+import: importer/.venv/.installed
 	$(IMPORTER_PYTHON) importer/main.py
 
 BASE_URL ?= https://localhost/

@@ -5,70 +5,70 @@
 ## Wersja PrestaShop
 PrestaShop: 8.2.9
 
-## Sposób uruchomienia
-Aby uruchomić projekt, upewnij się, że masz zainstalowane i skonfigurowane następujące narzędzia:
-- **Docker Engine** lub **Docker Desktop**.
-- Narzędzie **Make** (natywne dla Linuksa/Maca). W systemie Windows zalecane użycie **WSL 2**.
-- Skonfigurowany plik ze zmiennymi środowiskowymi `.env`. Jeśli go nie posiadasz, skopiuj przykładowy plik:
-  ```bash
-  cp .env.example .env
-  ```
-Aby uruchomić gotowy sklep na czystym środowisku, wykonaj poniższe polecenia w głównym katalogu projektu:
+## Uruchomienie z czystego klona
 
-1. **Uruchomienie kontenerów:**
-   Podnieś środowisko Dockera w tle, zainicjuje to pustą instancję sklepu oraz bazy danych. Znajdując się w folderze projektu `grozne_noze` wykonaj poniższą komendę:
-   ```bash
-   docker compose -f deploy/compose.yaml up -d --build
-   ```
-   Przy zastosowaniu flagi `-d` logi nie zostaną wyświetlone. Aby je sprawdzić należy znajdując się w tym samym folderze użyć komendy:
-   ```bash
-   docker compose -f deploy/compose.yaml logs prestashop
-   ```
+Potrzebujesz Dockera z Compose v2, Make, Bash, curl, Git i Pythona 3.10+ z modułem
+`venv`. W Windows użyj WSL 2. Polecenia wykonuj w głównym katalogu projektu.
 
-2. **Inicjalizacja sklepu**
+### Konfiguracja jednorazowa
 
-   `make init` instaluje i poprawia Omnibus Free 1.2.0. Używa modułu obecnego w odtworzonym sklepie albo pobiera sprawdzony ZIP od autora. Jeśli masz lokalną kopię ZIP-a, umieść ją w `deploy/omnifree.zip` albo wskaż przez `make init OMNIFREE_ZIP=/ścieżka/omnifree.zip`.
-   ```bash
-   make init
-   ```
+Jeśli nie masz `.env`, wykonaj `cp .env.example .env`. Ustaw dane administratora
+i bazy oraz `PRESTASHOP_API_KEY` przed utworzeniem kontenerów. Klucz musi mieć
+32 litery lub cyfry ASCII. Możesz wygenerować go poleceniem
+`python3 -c "import secrets; print(secrets.token_hex(16))"`.
+Wklej wynik do `.env`. Skrypt inicjalizacji sam nada uprawnienia w sklepie.
 
-3. **Dostęp do aplikacji:**
+### Start i inicjalizacja
 
-   **Widok klienta:**
-   - **Przy każdym uruchomieniu:** Dostępny pod adresem [https://localhost/](https://localhost/)
-
-   **Panel administratora:**
-   - **Przy pierwszym uruchomieniu:** Przejdź pod adres [https://localhost/admin](https://localhost/admin). PrestaShop automatycznie zmieni nazwę tego folderu na losową ze względów bezpieczeństwa (np. `admin12345xyz`) i od razu Cię tam przekieruje.
-   - **W przypadku zapomnienia adresu:** Jeśli zamkniesz kartę i nie znasz wygenerowanej nazwy, wpisz w terminalu poniższe polecenie, aby ją odzyskać:
-     ```bash
-     docker compose -f deploy/compose.yaml exec prestashop bash -c "ls -d admin*"
-     ```
-     Następnie przejdź pod adres: `https://localhost/[zwrócona_nazwa]`
-
-## Import danych katalogu produktów
-
-Importer (`importer/`) zasila sklep kategoriami, produktami, stanami magazynowymi oraz zdjęciami za pomocą PrestaShop Webservice API. Skrypt jest idempotentny - ponowne uruchomienie aktualizuje istniejące rekordy bez tworzenia duplikatów.
-
-### Wymagania dodatkowe
-- **Python 3** (na Linuxie/WSL wymagany również moduł `venv`, np. `sudo apt install python3-venv`).
-- Uzupełniona zmienna `PRESTASHOP_API_KEY` w pliku `.env`.
-- Pliki danych ze scrapera (pobrane z GitHub Releases - `scraper-images.zip`) umieszczone i rozpakowane w głównym katalogu projektu.
-
-### Uruchomienie importu
-Po uruchomieniu kontenerów i załadowaniu bazy (`make init`), wykonaj w głównym katalogu projektu:
 ```bash
-make import
+docker compose -f deploy/compose.yaml up -d --build
+make init import
 ```
+
+`init` czeka na sklep i bazę, stosuje ustawienia z SQL i rejestruje klucz API.
+`import` przygotowuje środowisko Pythona oraz ładuje kategorie, produkty, stany
+i zdjęcia przez Webservice. Zachowaj kolejność i uruchamiaj bez opcji `make -j`.
+
+`make init` instaluje także Omnibus Free 1.2.0. Gdy serwer autora jest niedostępny, umieść ZIP tej wersji w `deploy/omnifree.zip` albo ustaw `OMNIFREE_ZIP`.
+
+Sklep działa pod [https://localhost/](https://localhost/). Przy pierwszej wizycie
+przeglądarka może poprosić o zaakceptowanie lokalnego certyfikatu. Panel otwórz
+pod [https://localhost/admin](https://localhost/admin) i użyj adresu wskazanego
+przez PrestaShop. Nazwę katalogu panelu sprawdzisz także poleceniem
+`docker compose -f deploy/compose.yaml exec prestashop sh -c 'ls -d admin*'`.
+
+### Ponowny import
+
+Po inicjalizacji wystarczy `make import`. Importer szuka rekordów po identyfikatorach
+produktów oraz nazwach i rodzicach kategorii. Zależności instaluje przy pierwszym
+uruchomieniu i po zmianie `importer/requirements.txt`. Ręczną reinstalację uruchamia
+`make import-setup`.
+
+### Zdjęcia
+
+Importer sprawdza pliki wskazane w `scraper-results/products.json`. Jeśli brakuje
+zdjęć lub pliki są uszkodzone, pobiera [archiwum Dane-v1](https://github.com/aCertainProgrammer/grozne_noze/releases/download/Dane-v1/scraper-images.zip)
+(ok. 337 MiB), weryfikuje SHA-256 i uzupełnia `scraper-results/images/`.
+ZIP jest tymczasowy i znika również po błędzie. Rozpakowane zdjęcia pozostają lokalnie
+poza Gitem. Przy pełnym zestawie import pomija pobieranie.
+
+Jeśli masz już `scraper-images/images/` i nie masz nowego katalogu, importer użyje
+starej lokalizacji. Możesz też ustawić `IMPORTER_ASSETS_DIR` na katalog **zawierający**
+`images/`, np. `make import IMPORTER_ASSETS_DIR=scraper-assets`.
+
+Jeśli archiwum jest niedostępne, zmienione lub niekompletne, importer pobiera brakujące
+oryginały z `source_url`, stosując reguły i kompresję scrapera. Odtworzenie całości
+tą drogą trwa ponad 35 minut. Po błędzie ponów `make import`. Przy publikacji nowej
+paczki zaktualizuj adres i sumę SHA-256 w `importer/assets.py`.
+
+### Promocje i warianty
+
 Na lokalnym sklepie importer grupuje pięć par z katalogu według atrybutu „Długość ostrza”. Każdy wariant ma własny SKU, cenę i stan. Przy przejściu z osobnych kart skrypt przenosi bieżące stany na warianty i wyłącza dawną kartę drugiej długości. Kolejny import aktualizuje ceny wariantów i zachowuje ich stan.
 
 Po imporcie katalogu skrypt uruchamia rabat 10% na 20 dostępnych prostych produktach. Wypisuje ich identyfikatory, ceny bieżące i minima sprzed obniżki. Produkty z innymi cenami specjalnymi pomija. Ponowienie importu rozpoznaje już ustawione rabaty. Jeżeli brakuje udokumentowanej historii dla wymaganej liczby produktów, etap promocji kończy się błędem i cofa nowe rabaty. Import katalogu pozostaje zapisany.
 
 `make import IMPORT_PROMOTION_COUNT=1` uruchamia partię dla jednego produktu, a `make import IMPORT_PROMOTION_COUNT=0` wykonuje sam import katalogu.
 
-Przy pierwszym uruchomieniu `make` automatycznie utworzy środowisko wirtualne `importer/.venv`, zainstaluje wymagane pakiety z `importer/requirements.txt` i uruchomi import. Jeśli w przyszłości zajdzie potrzeba ręcznego przeinstalowania zależności, użyj:
-```bash
-make import-setup
-```
 ## Uruchamianie testów E2E
 
 Po przygotowaniu pliku `.env` i uruchomieniu sklepu wykonaj w głównym katalogu repozytorium:
@@ -79,7 +79,7 @@ make test
 
 Przy pierwszym uruchomieniu Make tworzy środowisko wirtualne `tests/.venv`, instaluje pakiety z `tests/requirements.txt` i pobiera Chromium. Następnie uruchamia cały scenariusz w trybie headless. Przy kolejnych uruchomieniach korzysta z przygotowanego środowiska.
 
-Domyślny adres sklepu to `https://localhost`. Aby uruchomić testy pod innym adresem, podaj go w parametrze `BASE_URL`:
+Domyślny adres sklepu to `https://localhost/`. Aby uruchomić testy pod innym adresem, podaj go w parametrze `BASE_URL`:
 
 ```bash
 make test BASE_URL=https://sklep.example.org

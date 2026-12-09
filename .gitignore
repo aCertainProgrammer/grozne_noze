@@ -1,4 +1,5 @@
 .env
+/scraper-results/images/
 scraper-results/*.webp
 scraper-results/*.jpg
 scraper-results/*.jpeg

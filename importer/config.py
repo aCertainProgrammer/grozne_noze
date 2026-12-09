@@ -35,6 +35,11 @@ def load_config() -> ImporterConfig:
     base_url = os.getenv("PRESTASHOP_URL", "https://localhost").rstrip("/")
     verify_ssl = os.getenv("PRESTASHOP_VERIFY_SSL", "false").lower() == "true"
 
+    legacy = PROJECT_ROOT / "scraper-images"
+    default_assets = PROJECT_ROOT / "scraper-results"
+    if not (default_assets / "images").exists() and (legacy / "images").is_dir():
+        default_assets = legacy
+
     return ImporterConfig(
         base_url=base_url,
         api_key=api_key,
@@ -51,12 +56,7 @@ def load_config() -> ImporterConfig:
                 PROJECT_ROOT / "scraper-results" / "products.json",
             )
         ),
-        assets_dir=Path(
-            os.getenv(
-                "IMPORTER_ASSETS_DIR",
-                PROJECT_ROOT / "scraper-images",
-            )
-        ),
+        assets_dir=Path(os.getenv("IMPORTER_ASSETS_DIR", default_assets)),
         default_vat_rate=Decimal(os.getenv("IMPORTER_DEFAULT_VAT", "23")),
         default_weight_kg=Decimal(os.getenv("IMPORTER_DEFAULT_WEIGHT_KG", "0.25")),
         language_id=int(os.getenv("IMPORTER_LANGUAGE_ID", "1")),

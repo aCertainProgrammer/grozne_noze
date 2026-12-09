@@ -113,8 +113,7 @@ i plików zdjęć. Zmiany wprowadzaj przez PR z przeglądem człowieka i oznacze
 
 ## Zdjęcia i Git
 
-Dopisz reguły z `scraper/gitignore-fragment.txt` do istniejącego `.gitignore`.
-Nie zastępuj całego `.gitignore`. Nie commituj `scraper-assets/`, cache ani archiwum zdjęć.
+Nie commituj `scraper-assets/`, cache ani archiwum zdjęć.
 Po pełnym pobraniu przygotuj archiwum:
 
 ```powershell
@@ -122,6 +121,8 @@ Po pełnym pobraniu przygotuj archiwum:
 ```
 
 Powstaje `scraper-images.zip`, z katalogiem `images/` wewnątrz. Udostępnij je jako asset GitHub Release
-(do 1 GB zgodnie z wymaganiami projektu). Importer rozpakowuje je do `scraper-assets/`.
-Gdy archiwum jest niedostępne, może pobrać oryginały z `images[].source_url` i użyć tej samej funkcji kompresji.
-Sam importer oraz pobieranie release pozostają zadaniem osoby odpowiedzialnej za D2/inicjalizację.
+(do 1 GB zgodnie z wymaganiami projektu). Po zmianie wydania zaktualizuj
+adres i sumę SHA-256 w `importer/assets.py`. Polecenie `make import` samo pobiera
+archiwum i uzupełnia `scraper-results/images/`. W razie potrzeby odtwarza brakujące
+zdjęcia z `images[].source_url`. Aby wykorzystać lokalne wyniki scrapera, uruchom
+`make import IMPORTER_ASSETS_DIR=scraper-assets`.
