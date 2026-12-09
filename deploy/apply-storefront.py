@@ -47,11 +47,19 @@ def upload_files(ids):
                 m = re.fullmatch(r"img/c/(\d+)([._-].*)", name)
                 if m:
                     name = f"img/c/{ids[int(m[1])]}{m[2]}"
-                archive.add(path, arcname=name)
+                info = archive.gettarinfo(str(path), arcname=name)
+                info.uid = info.gid = 33  # www-data w kontenerze PrestaShop
+                info.uname = info.gname = "www-data"
+                info.mode = 0o644
+                with path.open("rb") as source:
+                    archive.addfile(info, source)
         stream.seek(0)
-        subprocess.run([*COMPOSE, "--user", "www-data", "prestashop",
-                        "tar", "--no-same-owner", "-xf", "-", "-C", "/var/www/html"],
-                       stdin=stream, check=True)
+        subprocess.run(
+            [*COMPOSE, "--user", "root", "prestashop",
+             "tar", "--numeric-owner", "-xf", "-", "-C", "/var/www/html"],
+            stdin=stream,
+            check=True,
+)
 
 
 def apply():
