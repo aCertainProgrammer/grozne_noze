@@ -2,6 +2,12 @@
 set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/compose-common.sh"
 
+compose exec -T -u root prestashop sh -ec '
+    assets=/var/www/html/themes/grozne-noze/assets
+    if [ -d "$assets" ]; then
+        install -d -o www-data -g www-data -m 0755 "$assets/cache"
+    fi
+'
 wait_for_shop
 wait_for_db
 db_mysql < "$deploy_dir/init.sql"
