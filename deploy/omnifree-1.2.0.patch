@@ -1,0 +1,197 @@
+--- a/omnifree/omnifree.php
++++ b/omnifree/omnifree.php
+@@ -64,5 +64,5 @@
+             && $this->registerHook('displayHeader')
+             && Configuration::updateValue(self::CFG_POSITION_PRODUCT, 'after_price')
+-            && Configuration::updateValue(self::CFG_POSITION_LIST, 'after_price')
++            && Configuration::updateValue(self::CFG_POSITION_LIST, 'old_price')
+             && Configuration::updateValue(self::CFG_INCLUDE_TAX, 1)
+             && Configuration::updateValue(self::CFG_RETENTION_DAYS, 30)
+@@ -177,4 +177,8 @@
+     public function hookActionObjectSpecificPriceAddAfter($params)
+     {
++        // SpecificPrice::add() sets the feature flag after running this hook.
++        if (!SpecificPrice::isFeatureActive()) {
++            Configuration::updateGlobalValue('PS_SPECIFIC_PRICE_FEATURE_ACTIVE', '1');
++        }
+         $this->snapshotFromSpecificPriceHook($params);
+     }
+@@ -201,4 +205,5 @@
+         }
+
++        Product::flushPriceCache();
+         $this->snapshotForAllProductAttributes($idProduct, 'product_save', null);
+     }
+@@ -223,4 +228,5 @@
+         }
+
++        SpecificPrice::flushCache();
+         if ($idProductAttribute > 0) {
+             $this->snapshotForProduct($idProduct, $idProductAttribute, 'specific_price', (string) (int) $specificPrice->id);
+@@ -263,7 +269,8 @@
+             }
+
+-            $priceTaxIncl = (float) Product::getPriceStatic((int) $idProduct, true, (int) $idProductAttribute, 6, null, false, true, 1);
+-            $priceTaxExcl = (float) Product::getPriceStatic((int) $idProduct, false, (int) $idProductAttribute, 6, null, false, true, 1);
+-            $baseTaxIncl = (float) Product::getPriceStatic((int) $idProduct, true, (int) $idProductAttribute, 6, null, false, false, 1);
++            // Webservice requests need no cart or employee to record public prices.
++            $priceTaxIncl = $this->getSnapshotPrice($contextDef, $idProduct, $idProductAttribute, true, true);
++            $priceTaxExcl = $this->getSnapshotPrice($contextDef, $idProduct, $idProductAttribute, false, true);
++            $baseTaxIncl = $this->getSnapshotPrice($contextDef, $idProduct, $idProductAttribute, true, false);
+             $reductionAmount = max(0, $baseTaxIncl - $priceTaxIncl);
+
+@@ -278,5 +285,5 @@
+                    AND id_product=' . (int) $idProduct . '
+                    AND id_product_attribute=' . (int) $idProductAttribute . '
+-                   AND (valid_to IS NULL OR valid_to="0000-00-00 00:00:00" OR valid_to="0")
++                   AND (valid_to IS NULL OR CAST(valid_to AS CHAR)="0000-00-00 00:00:00")
+                  ORDER BY id_omnibus_price_history DESC'
+             );
+@@ -312,7 +319,19 @@
+                     'checksum' => pSQL($checksum),
+                     'created_at' => pSQL($now),
+-                )
++                ),
++                true
+             );
+         }
++    }
++
++    private function getSnapshotPrice($context, $product, $attribute, $withTax, $withReduction)
++    {
++        $specificPrice = null;
++
++        return (float) Product::priceCalculation(
++            $context['id_shop'], $product, $attribute, $context['id_country'], 0, '',
++            $context['id_currency'], $context['id_group'], 1, $withTax, 6, false,
++            $withReduction, true, $specificPrice, true, 0, false
++        );
+     }
+
+@@ -429,5 +448,6 @@
+     public function hookDisplayProductAdditionalInfo($params)
+     {
+-        if (!isset($params['product'])) {
++        if (!isset($params['product']) || ($this->getResolvedPositionType(true) === 'after_price'
++            && omnifreePrestashopNewCompatibility::detectThemeName() === 'classic')) {
+             return '';
+         }
+@@ -551,5 +571,6 @@
+         }
+
+-        $lowest = $this->getLowestPriceFor30Days($idProduct, $idProductAttribute);
++        $shortHistory = false;
++        $lowest = $this->getLowestPriceFor30Days($idProduct, $idProductAttribute, $currentPrice, $shortHistory);
+         if ($lowest === null) {
+             return '';
+@@ -557,5 +578,7 @@
+
+         $this->context->smarty->assign(array(
+-            'omnibus_text' => $this->l('Lowest price in 30 days before reduction:'),
++            'omnibus_text' => $shortHistory
++                ? $this->l('Lowest price since the product was introduced:')
++                : $this->l('Lowest price in 30 days before reduction:'),
+             'omnibus_value' => omnifreePrestashopNewCompatibility::displayPrice($lowest, $this->context->currency),
+             'omnibus_theme_type' => omnifreePrestashopNewCompatibility::getEffectiveThemeType(),
+@@ -565,8 +588,8 @@
+     }
+
+-    protected function getLowestPriceFor30Days($idProduct, $idProductAttribute)
++    public function getLowestPriceFor30Days($idProduct, $idProductAttribute, $currentPrice, &$shortHistory = false)
+     {
+         $column = ((int) Configuration::get(self::CFG_INCLUDE_TAX) === 1) ? 'price_tax_incl' : 'price_tax_excl';
+-        $rows = $this->getHistoryRowsForDisplay($idProduct, $idProductAttribute, 30, $column);
++        $rows = $this->getHistoryRowsForDisplay($idProduct, $idProductAttribute, $currentPrice, $column, $shortHistory);
+         if (!count($rows)) {
+             return null;
+@@ -589,31 +612,58 @@
+     }
+
+-    protected function getHistoryRowsForDisplay($idProduct, $idProductAttribute, $days, $column)
+-    {
+-        $contextDef = $this->buildContextDefinition();
+-        $dateFrom = date('Y-m-d H:i:s', strtotime('-' . (int) $days . ' days'));
+-        $now = date('Y-m-d H:i:s');
+-
+-        $rows = Db::getInstance()->executeS(
+-            'SELECT h.valid_from, h.`' . bqSQL($column) . '` AS price, c.id_currency
+-             FROM `' . _DB_PREFIX_ . 'omnibus_price_history` h
+-             INNER JOIN `' . _DB_PREFIX_ . 'omnibus_context` c ON (c.id_omnibus_context = h.id_omnibus_context)
+-             WHERE c.id_shop=' . (int) $contextDef['id_shop'] . '
++    protected function getHistoryRowsForDisplay($idProduct, $idProductAttribute, $currentPrice, $column, &$shortHistory)
++    {
++        $context = $this->buildContextDefinition();
++        $db = Db::getInstance();
++        $history = _DB_PREFIX_ . 'omnibus_price_history';
++        $active = $db->getRow(
++            'SELECT h.*, c.id_currency, p.date_add
++             FROM `' . $history . '` h
++             JOIN `' . _DB_PREFIX_ . 'omnibus_context` c USING (id_omnibus_context)
++             JOIN `' . _DB_PREFIX_ . 'product` p USING (id_product)
++             WHERE c.id_shop=' . (int) $context['id_shop'] . '
+                AND c.channel="shop"
+-               AND c.id_country=' . (int) $contextDef['id_country'] . '
+-               AND c.include_tax=' . (int) $contextDef['include_tax'] . '
++               AND c.id_country=' . (int) $context['id_country'] . '
++               AND c.include_tax=' . (int) $context['include_tax'] . '
++               AND c.id_group=' . (int) $context['id_group'] . '
++               AND c.id_currency=' . (int) $context['id_currency'] . '
+                AND h.id_product=' . (int) $idProduct . '
+                AND h.id_product_attribute=' . (int) $idProductAttribute . '
+-               AND h.valid_from < "' . pSQL($now) . '"
+-               AND (
+-                   h.valid_to IS NULL
+-                   OR h.valid_to="0000-00-00 00:00:00"
+-                   OR h.valid_to="0"
+-                   OR h.valid_to > "' . pSQL($dateFrom) . '"
+-               )
+-             ORDER BY h.valid_from ASC'
+-        );
+-
+-        return is_array($rows) ? $rows : array();
++               AND (h.valid_to IS NULL OR CAST(h.valid_to AS CHAR)="0000-00-00 00:00:00")
++             ORDER BY h.id_omnibus_price_history DESC'
++        );
++        if (!$active || $active['reduction_amount_tax_incl'] <= 0
++            || abs((float) $active[$column] - $currentPrice) > 0.000001) {
++            return array();
++        }
++
++        $promotionDay = new DateTimeImmutable(substr($active['valid_from'], 0, 10));
++        $dateFrom = $promotionDay->modify('-30 days')->format('Y-m-d H:i:s');
++        $firstDay = substr($active['date_add'], 0, 10) . ' 00:00:00';
++        $shortHistory = $firstDay > $dateFrom;
++        $dateFrom = $shortHistory ? $firstDay : $dateFrom;
++        $dateTo = $shortHistory ? $active['valid_from'] : $promotionDay->format('Y-m-d H:i:s');
++        // IDs also order the regular price and the reduction when both are saved in one second.
++        $comparison = $shortHistory ? '<=' : '<';
++        $overlap = $shortHistory ? '>=' : '>';
++        $rows = $db->executeS(
++            'SELECT valid_from, `' . bqSQL($column) . '` AS price, ' . (int) $active['id_currency'] . ' AS id_currency
++             FROM `' . $history . '`
++             WHERE id_omnibus_context=' . (int) $active['id_omnibus_context'] . '
++               AND id_product=' . (int) $idProduct . '
++               AND id_product_attribute=' . (int) $idProductAttribute . '
++               AND id_omnibus_price_history < ' . (int) $active['id_omnibus_price_history'] . '
++               AND valid_from ' . $comparison . ' "' . pSQL($dateTo) . '"
++               AND valid_to ' . $overlap . ' "' . pSQL($dateFrom) . '"
++             ORDER BY valid_from ASC, id_omnibus_price_history ASC'
++        );
++
++        if (!$rows || ($shortHistory
++            ? substr($rows[0]['valid_from'], 0, 10) !== substr($dateFrom, 0, 10)
++            : $rows[0]['valid_from'] > $dateFrom)) {
++            return array();
++        }
++
++        return $rows;
+     }
+
+--- a/omnifree/translations/pl.php
++++ b/omnifree/translations/pl.php
+@@ -15,4 +15,5 @@
+ $_MODULE['<{omnifree}prestashop>omnifree_cd569570bfc0f2832f689ccb0a8f03e5'] = 'niestandardowa pozycja w szablonie';
+ $_MODULE['<{omnifree}prestashop>omnifree_2422ac28d350461cd2ede54e7314de98'] = 'Najniższa cena z 30 dni przed obniżką:';
++$_MODULE['<{omnifree}prestashop>omnifree_a6e5fe802f4f9497681709ce9ab61879'] = 'Najniższa cena od wprowadzenia towaru:';
+ $_MODULE['<{omnifree}prestashop>omnifree_4efc67af503da4dc0c03625fa1ec2d40'] = 'Stara historia została usunięta.';
+ $_MODULE['<{omnifree}prestashop>omnifree_513b4a124b7ebc777847038c5faf1616'] = 'Inteligentne plakietki (Smart Badge) i merchandising';
