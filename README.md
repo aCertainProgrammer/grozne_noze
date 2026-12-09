@@ -100,6 +100,12 @@ make backup ARCHIVE=backups/demo.tar.gz
 ```
 
 ## Restore
+
+Użyj osobnego checkoutu z tym samym plikiem `.env` i świeżymi wolumenami
+Compose. Skrypt odtwarza również pliki motywu w `shop/themes/grozne-noze`.
+Ustaw osobne
+`COMPOSE_PROJECT_NAME`. Na czas odtwarzania zwolnij porty usług.
+
 ```bash
 make restore ARCHIVE=backups/demo.tar.gz
 ```
