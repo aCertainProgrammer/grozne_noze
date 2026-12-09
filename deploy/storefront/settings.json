@@ -187,7 +187,7 @@
       "id_link_block": 2,
       "id_hook": 48,
       "position": 1,
-      "content": "{\"cms\":[false],\"static\":[\"contact\",\"sitemap\",\"stores\"],\"product\":[false],\"category\":[false]}"
+      "content": "{\"cms\":[\"4\",\"3\",\"2\",\"1\",\"5\"],\"static\":[\"contact\",\"sitemap\",\"stores\"],\"product\":[false],\"category\":[false]}"
     }
   ],
   "linkLang": [
