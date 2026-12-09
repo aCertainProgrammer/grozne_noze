@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -eu
+set -euo pipefail
 umask 077
 source "$(dirname -- "${BASH_SOURCE[0]}")/compose-common.sh"
 
@@ -8,6 +8,7 @@ if [[ $# -ne 1 || ! -f "$1" ]]; then
 fi
 backup_file="$1"
 
+lock_shop_files
 running_shop="$(compose ps --status running -q prestashop)"
 if [[ -n "$running_shop" ]]; then
     fail 'Sklep już działa w tym projekcie Compose. Wybierz czysty projekt.'
@@ -20,15 +21,16 @@ database_dump="$work_dir/database.sql"
 shop_files="$work_dir/shop.tar"
 trap 'rm -f -- "$database_dump" "$shop_files"; rmdir -- "$work_dir"' EXIT
 
-tar -xzf "$backup_file" -C "$work_dir" -- database.sql shop.tar
+# Sprawdź również końcówkę gzip, zanim zmienisz stan projektu.
+gzip -t -- "$backup_file"
 for file in "$database_dump" "$shop_files"; do
-    if [[ ! -s "$file" || -L "$file" ]]; then
-        fail "Brak danych w $(basename -- "$file")."
-    fi
+    tar -xOzf "$backup_file" -- "${file##*/}" > "$file"
+    [[ -s "$file" ]] || fail "Brak danych w ${file##*/}."
 done
-if ! tar -tf "$shop_files" ./app/config/parameters.php >/dev/null 2>&1; then
-    fail 'Kopia nie zawiera konfiguracji instalacji PrestaShop.'
-fi
+tar -tf "$shop_files" >/dev/null
+config_size="$(tar -xOf "$shop_files" ./app/config/parameters.php | wc -c)" \
+    || fail 'Kopia nie zawiera konfiguracji instalacji PrestaShop.'
+(( config_size > 0 )) || fail 'Pusta konfiguracja instalacji PrestaShop.'
 
 # Uruchom sam MySQL. PrestaShop ma wystartować dopiero po odtworzeniu danych.
 compose up -d db
@@ -50,11 +52,16 @@ compose run --rm --no-deps -T --workdir "$shop_root" --entrypoint sh prestashop 
         exit 1
     fi
 
-    tar --numeric-owner --same-permissions -xf -
+    tar --numeric-owner --same-permissions --exclude=./install \
+        --exclude=./var/cache --exclude=./var/logs -xf -
+    # Początkowa zawartość wolumenu może pochodzić z obrazu.
+    rm -rf -- ./install ./var/cache ./var/logs
     install -d -o www-data -g www-data var/cache var/logs
 ' < "$shop_files"
 
 db_mysql < "$database_dump"
 compose up -d prestashop mailpit
 wait_for_shop
+compose exec -T prestashop sh -ec 'test ! -e /var/www/html/install && test ! -L /var/www/html/install' \
+    || fail 'Po uruchomieniu sklepu pozostał katalog install.'
 printf '%s\n' 'Odtworzony sklep odpowiada na https://localhost/.'

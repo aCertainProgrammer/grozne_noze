@@ -12,6 +12,12 @@ fail() {
     exit 1
 }
 
+lock_shop_files() {
+    # Jeden checkout współdzieli katalog motywu nawet pomiędzy projektami Compose.
+    exec 9<"$deploy_dir"
+    flock -n 9 || fail 'Inny backup lub restore już trwa.'
+}
+
 db_mysql() {
     compose exec -T db sh -ec '
         export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
@@ -32,9 +38,11 @@ wait_for_db() {
 }
 
 wait_for_shop() {
-    local attempt
+    local attempt page
+    local homepage='<body[^>]*[[:space:]]id="index"'
     for attempt in {1..90}; do
-        if curl -kfSsL --max-redirs 3 --max-time 3 https://localhost/ > /dev/null 2>&1; then
+        if page="$(curl -kfSsL --max-redirs 3 --max-time 3 https://localhost/ 2>/dev/null)" &&
+            [[ "$page" =~ $homepage ]]; then
             return
         fi
         sleep 2

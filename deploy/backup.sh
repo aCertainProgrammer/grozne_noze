@@ -10,9 +10,11 @@ mkdir -p -- "$archive_dir"
 archive="$(cd -- "$archive_dir" && pwd)/$(basename -- "$archive")"
 [[ ! -e "$archive" ]] || fail "Kopia już istnieje: $archive"
 
+lock_shop_files
 compose exec -T prestashop test -s "$shop_root/app/config/parameters.php" \
     || fail 'Uruchom najpierw zainstalowany sklep.'
 wait_for_db
+[[ "$(db_mysql -N -B --execute='SELECT 1 FROM ps_shop LIMIT 1')" == 1 ]] || fail 'Brak zainstalowanego sklepu w bazie.'
 
 tmp="$(mktemp -d "$archive_dir/.shop-backup.XXXXXXXX")"
 restart_shop=0
@@ -39,7 +41,7 @@ compose exec -T db sh -ec '
 ' > "$tmp/database.sql"
 
 compose run --rm --no-deps -T --entrypoint tar prestashop \
-    -C "$shop_root" --exclude=./var/cache --exclude=./var/logs -cf - . > "$tmp/shop.tar"
+    -C "$shop_root" --exclude=./install --exclude=./var/cache --exclude=./var/logs -cf - . > "$tmp/shop.tar"
 compose start prestashop
 restart_shop=0
 
