@@ -34,17 +34,21 @@ import-setup:
 import: $(IMPORTER_PYTHON)
 	$(IMPORTER_PYTHON) importer/main.py
 
-BASE_URL ?= https://localhost
+BASE_URL ?= https://localhost/
 
 ifeq ($(MAKECMDGOALS),test)
 export E2E_RUN_DIR := artifacts/$(shell $(PYTHON) -c "from datetime import datetime; print(datetime.now().strftime('%Y%m%d-%H%M%S-%f'))")
 endif
 
-$(TEST_PYTHON):
+TEST_READY := tests/.venv/.playwright-ready
+
+$(TEST_READY): tests/requirements.txt Makefile
 	$(PYTHON) -m venv tests/.venv
 	"$(TEST_PYTHON)" -m pip install -r tests/requirements.txt
-	"$(TEST_PYTHON)" -m playwright install chromium
+	"$(TEST_PYTHON)" -m playwright install --with-deps chromium
+	"$(TEST_PYTHON)" -c "from pathlib import Path; Path(r'$@').touch()"
 
 .PHONY: test
-test: $(TEST_PYTHON)
+test: $(TEST_READY)
 	"$(TEST_PYTHON)" -m pytest tests/ --browser chromium --base-url="$(BASE_URL)" --junitxml="$(E2E_RUN_DIR)/junit.xml" --screenshot=only-on-failure --output="$(E2E_RUN_DIR)/playwright"
+
