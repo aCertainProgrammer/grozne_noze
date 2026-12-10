@@ -26,6 +26,14 @@ else
     from_backup=0
 fi
 
+# Normalize the working copy before validating the original module patch.
+history_patch="$deploy_dir/omnifree-first-price.patch"
+had_history_patch=0
+if git -C "$work_dir" apply --reverse --check "$history_patch" 2>/dev/null; then
+    git -C "$work_dir" apply --reverse "$history_patch"
+    had_history_patch=1
+fi
+
 if git -C "$work_dir" apply --ignore-space-change --reverse --check "$patch_file" 2>/dev/null; then
     needs_copy="$((1 - from_backup))"
 elif git -C "$work_dir" apply --ignore-space-change --check "$patch_file"; then
@@ -33,6 +41,11 @@ elif git -C "$work_dir" apply --ignore-space-change --check "$patch_file"; then
     needs_copy=1
 else
     fail 'Poprawka wymaga Omnibus Free 1.2.0 w wersji dla PrestaShop 8.'
+fi
+
+git -C "$work_dir" apply "$history_patch"
+if [[ "$had_history_patch" = 0 ]]; then
+    needs_copy=1
 fi
 
 if [[ "$needs_copy" = 1 ]]; then

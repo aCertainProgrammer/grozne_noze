@@ -45,7 +45,7 @@ def add_products(page: Page):
             page.get_by_label("Ilość").fill(str(quantity))
             button.click()
 
-            dialog = page.get_by_role("dialog")
+            dialog = page.locator("#blockcart-modal")
             dialog.get_by_role("button", name="Kontynuuj Zakupy").click()
             expect(dialog).to_be_hidden()
 
@@ -79,9 +79,10 @@ def add_random_product(page: Page):
     product.get_by_role("heading").get_by_role("link").click()
     expect(page.get_by_role("heading", level=1)).to_be_visible()
     page.get_by_role("button", name = "Dodaj do koszyka").click()
-    expect(page.get_by_role("dialog")).to_be_visible()
-    page.get_by_role("button",name = "Kontynuuj Zakupy").click()
-    expect(page.get_by_role("dialog")).to_be_hidden()
+    dialog = page.locator("#blockcart-modal")
+    expect(dialog).to_be_visible()
+    dialog.get_by_role("button", name="Kontynuuj Zakupy").click()
+    expect(dialog).to_be_hidden()
 
     page.get_by_role("link", name="Link do koszyka").click()
     expect(page.get_by_text("15  sztuk ", exact=True)).to_be_visible()

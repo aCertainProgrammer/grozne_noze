@@ -68,7 +68,7 @@ def _find_existing_product(client: PrestaShopClient, reference: str) -> ET.Eleme
         "products",
         params={
             "filter[reference]": f"[{reference}]",
-            "display": "[id,product_type,active,price,weight,id_tax_rules_group]",
+            "display": "[id,product_type,active,price,weight,id_tax_rules_group,date_add]",
         },
     )
     return response_xml.find("./products/product")
@@ -337,6 +337,9 @@ def import_products(
                 active=not pair or (existing is not None and existing.findtext("active") == "1"),
             )
             if existing_id is not None:
+                original_date = existing.findtext("date_add")
+                if original_date:
+                    ET.SubElement(xml_payload.find("product"), "date_add").text = original_date
                 client.put_xml(f"products/{existing_id}", xml_payload)
                 product_id = existing_id
                 stats.updated += 1
