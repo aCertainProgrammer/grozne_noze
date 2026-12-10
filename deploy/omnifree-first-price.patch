@@ -1,0 +1,19 @@
+--- a/omnifree/omnifree.php
++++ b/omnifree/omnifree.php
+@@ -639,7 +639,15 @@
+ 
+         $promotionDay = new DateTimeImmutable(substr($active['valid_from'], 0, 10));
+         $dateFrom = $promotionDay->modify('-30 days')->format('Y-m-d H:i:s');
+-        $firstDay = substr($active['date_add'], 0, 10) . ' 00:00:00';
++        // A catalog update can leave date_add later than an actual price observation.
++        $firstObserved = $db->getValue(
++            'SELECT MIN(valid_from) FROM `' . $history . '`
++             WHERE id_omnibus_context=' . (int) $active['id_omnibus_context'] . '
++               AND id_product=' . (int) $idProduct . '
++               AND id_product_attribute=' . (int) $idProductAttribute
++        );
++        $firstDate = $firstObserved ? min($active['date_add'], $firstObserved) : $active['date_add'];
++        $firstDay = substr($firstDate, 0, 10) . ' 00:00:00';
+         $shortHistory = $firstDay > $dateFrom;
+         $dateFrom = $shortHistory ? $firstDay : $dateFrom;
+         $dateTo = $shortHistory ? $active['valid_from'] : $promotionDay->format('Y-m-d H:i:s');

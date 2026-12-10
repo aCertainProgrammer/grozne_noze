@@ -3,6 +3,9 @@ set -euo pipefail
 source "$(dirname -- "${BASH_SOURCE[0]}")/compose-common.sh"
 
 compose exec -T -u root prestashop sh -ec '
+    mkdir -p /var/www/html/var/cache /var/www/html/var/logs
+    chown -R www-data:www-data /var/www/html/var/cache /var/www/html/var/logs
+    chmod -R u+rwX /var/www/html/var/cache /var/www/html/var/logs
     assets=/var/www/html/themes/grozne-noze/assets
     if [ -d "$assets" ]; then
         install -d -o www-data -g www-data -m 0755 "$assets/cache"
@@ -55,4 +58,4 @@ SQL
 bash "$deploy_dir/install-omnifree.sh"
 docker compose -f deploy/compose.yaml cp deploy/modules/gncookies prestashop:/var/www/html/modules/gncookies
 docker compose -f deploy/compose.yaml exec -T prestashop chown -R www-data:www-data /var/www/html/modules/gncookies
-docker compose -f deploy/compose.yaml exec -T prestashop php bin/console prestashop:module install gncookies
+docker compose -f deploy/compose.yaml exec -T -u www-data prestashop php bin/console prestashop:module install gncookies
