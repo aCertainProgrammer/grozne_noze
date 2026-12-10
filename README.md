@@ -113,3 +113,5 @@ make restore ARCHIVE=backups/demo.tar.gz
 - Piotr Ceberek
 - Szymon Kraśniewski
 - Wiktor Kujawiak
+
+Super zespół
