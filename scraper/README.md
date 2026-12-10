@@ -17,6 +17,16 @@ py -3 -m venv .venv
 Nie trzeba aktywować środowiska, dlatego polityka uruchamiania skryptów PowerShell nie blokuje tych komend.
 Na Linux/macOS utwórz środowisko `python3 -m venv .venv` i zamiast powyższego interpretera użyj `.venv/bin/python`.
 
+## Uruchomienie na Linux 
+
+```powershell
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r scraper/requirements.txt
+python3 -m pytest scraper/tests -q
+python3 -m scraper --limit 16
+```
+
 Docelowe pobranie:
 
 ```powershell

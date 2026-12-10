@@ -46,5 +46,3 @@ Zmienna `IMPORTER_ASSETS_DIR` ma pierwszeństwo i wskazuje katalog zawierający 
 - Po uruchomieniu kontenerów wystarczy `make init import`. Rozpakowane zdjęcia
   pozostają poza Gitem i można je wykorzystać przy kolejnym imporcie.
 - Przy publikacji nowej paczki trzeba zaktualizować jej adres i sumę SHA-256.
-- Odtworzenie wszystkich zdjęć ze źródła zależy od dostępności oryginałów i trwa
-  ponad 35 minut. Aby zmieścić się w limicie odbioru, potrzebujemy dostępnego wydania.
